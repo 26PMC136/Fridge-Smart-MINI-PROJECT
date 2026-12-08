@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Placed Successfully — FridgeSmart{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+
+    <div class="confirmation-wrapper">
+
+        <!-- Success Header Card -->
+        <div class="confirmation-success-card">
+            <div class="success-icon-bubble">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <h1 class="success-heading">Order Placed Successfully!</h1>
+            <p class="success-subheading">Thank you for choosing FridgeSmart. Your refrigerator order has been confirmed.</p>
+
+            <div class="confirmation-meta-bar">
+                <div class="meta-item">
+                    <span class="meta-label">Order ID</span>
+                    <strong class="meta-value order-id-highlight">{{ order.order_id }}</strong>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Order Date</span>
+                    <strong class="meta-value">{{ order.created_at|date:"d M Y, h:i A" }}</strong>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Payment Status</span>
+                    <strong class="meta-value status-success-text">
+                        <span class="dot-green"></span> {{ order.payment_status }}
+                    </strong>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Payment Method</span>
+                    <strong class="meta-value">{{ order.get_payment_method_display }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Details Content Grid -->
+        <div class="confirmation-grid">
+
+            <!-- Left: Purchased Refrigerators List -->
+            <div class="confirmation-items-col">
+                <div class="confirmation-card">
+                    <h3 class="card-section-title">Purchased Items</h3>
+
+                    <div class="purchased-items-table-wrap">
+                        <table class="purchased-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Refrigerator</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="purchased-item-cell">
+                                            <a href="{% url 'core:product_detail' item.product.id %}" class="item-img-link">
+                                                {% if item.product.image %}
+                                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                                                {% else %}
+                                                    <img src="{% static 'images/placeholder_refrigerator.jpg' %}" alt="{{ item.product.name }}">
+                                                {% endif %}
+                                            </a>
+                                            <div>
+                                                <span class="purchased-brand">{{ item.product.brand.name }}</span>
+                                                <h4 class="purchased-name">
+                                                    <a href="{% url 'core:product_detail' item.product.id %}">{{ item.product.name }}</a>
+                                                </h4>
+                                                <span class="purchased-sub">{{ item.product.capacity_litres }}L &bull; {{ item.product.energy_rating }}★ BEE &bull; Model: {{ item.product.model_number }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>₹{{ item.price|floatformat:0 }}</td>
+                                    <td><strong>{{ item.quantity }}</strong></td>
+                                    <td><strong class="item-total-col">₹{{ item.total_price|floatformat:0 }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Payment Summary Breakdown -->
+                    <div class="order-pricing-summary">
+                        <div class="order-price-row">
+                            <span>Subtotal:</span>
+                            <span>₹{{ order.subtotal|floatformat:0 }}</span>
+                        </div>
+                        <div class="order-price-row">
+                            <span>Delivery & Unboxing:</span>
+                            <span class="text-success">FREE</span>
+                        </div>
+                        <div class="order-price-row total-highlight">
+                            <span>Total Paid / Payable:</span>
+                            <strong>₹{{ order.total_amount|floatformat:0 }}</strong>
+                        </div>
+                        {% if order.payment_reference %}
+                        <div class="order-txn-ref">
+                            <span>Transaction Reference:</span>
+                            <code>{{ order.payment_reference }}</code>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Delivery Information Card -->
+            <div class="confirmation-shipping-col">
+                <div class="confirmation-card">
+                    <h3 class="card-section-title">Delivery Destination</h3>
+
+                    <div class="shipping-info-block">
+                        <div class="recipient-name">
+                            <span class="avatar-icon">👤</span>
+                            <strong>{{ order.full_name }}</strong>
+                        </div>
+                        <p class="recipient-address">
+                            {{ order.address }}<br>
+                            {{ order.city }}, {{ order.state }} - {{ order.pincode }}
+                        </p>
+                        <div class="recipient-contact">
+                            <div>📞 Phone: <strong>{{ order.phone }}</strong></div>
+                            {% if order.email %}
+                            <div>✉️ Email: <strong>{{ order.email }}</strong></div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="delivery-estimated-box">
+                        <div class="box-icon">🚚</div>
+                        <div>
+                            <strong>Estimated Delivery:</strong>
+                            <p>Within 2 - 4 business days with safe door delivery and unboxing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Continue Shopping Action Button -->
+        <div class="confirmation-bottom-action">
+            <button type="button" class="btn btn-outline-secondary btn-lg" id="btnPrintInvoice" onclick="window.print()">
+                <span>Print Invoice</span>
+            </button>
+            <a href="{% url 'core:catalog' %}" class="btn btn-primary btn-lg" id="btnContinueShopping">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Continue Shopping</span>
+            </a>
+            <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-lg">
+                <span>Back to Home</span>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

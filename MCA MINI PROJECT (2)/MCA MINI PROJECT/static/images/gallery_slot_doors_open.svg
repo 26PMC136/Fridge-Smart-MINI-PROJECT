@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  
+  <!-- Outer Card Frame -->
+  <rect x="180" y="100" width="440" height="600" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  
+  <!-- Refrigerator Outline (Doors Open View) -->
+  <!-- Left open door -->
+  <polygon points="190,130 250,160 250,670 190,640" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <!-- Right open door -->
+  <polygon points="610,130 550,160 550,670 610,640" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  
+  <!-- Interior Cabinet Cavity -->
+  <rect x="260" y="150" width="280" height="510" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <!-- Interior Shelves -->
+  <line x1="260" y1="230" x2="540" y2="230" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="260" y1="310" x2="540" y2="310" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="260" y1="400" x2="540" y2="400" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="260" y1="490" x2="540" y2="490" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,4"/>
+  <!-- Crisper Box -->
+  <rect x="275" y="560" width="250" height="90" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="400" cy="605" r="8" fill="#94a3b8"/>
+  
+  <!-- Badge: Doors Open View -->
+  <rect x="250" y="320" width="300" height="70" rx="10" fill="#0f172a" opacity="0.92"/>
+  <text x="400" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" fill="#38bdf8" text-anchor="middle">DOORS OPEN VIEW</text>
+  <text x="400" y="372" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" fill="#e2e8f0" text-anchor="middle">Interior Layout &amp; Shelves</text>
+
+  <!-- Ready for upload info pill -->
+  <rect x="230" y="720" width="340" height="42" rx="21" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <circle cx="255" cy="741" r="7" fill="#3b82f6"/>
+  <text x="410" y="746" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#475569" text-anchor="middle">Slot Ready for Real Image Upload</text>
+</svg>

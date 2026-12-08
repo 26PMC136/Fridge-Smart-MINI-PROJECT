@@ -1,0 +1,542 @@
+{% extends 'admin/stitch_base.html' %}
+{% load static %}
+
+{% block title %}Stock Movement Logs &amp; Warehouse Audit Trail — FridgeSmart Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col w-full">
+
+  <!-- ============================================================== -->
+  <!-- PAGE HEADER & ACTION BAR                                       -->
+  <!-- ============================================================== -->
+  <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-lg mb-space-xl">
+    <div class="flex flex-col gap-space-2xs max-w-3xl">
+      <div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+        <span>Enterprise Operations</span>
+        <span>/</span>
+        <span>Supply Chain &amp; Warehousing</span>
+        <span>/</span>
+        <span class="text-secondary font-semibold">StockHistory Ledger</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary text-3xl">manage_history</span>
+        Stock Movement &amp; Warehouse Audit Logs
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        Real-time transactional audit log of depot restocks, customer order dispatch deductions, safety reserve thresholds, and manual quantity adjustments.
+      </p>
+    </div>
+
+    <!-- Top Action Cluster -->
+    <div class="flex flex-wrap items-center gap-space-xs shrink-0">
+      <button onclick="openStockModal()" class="inline-flex items-center gap-2 px-space-lg h-9 bg-primary text-on-primary font-label-md text-label-md rounded-lg shadow-sm hover:opacity-90 transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-headline-sm">add_circle</span>
+        Log Manual Adjustment
+      </button>
+
+      <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg shadow-sm transition-all">
+        <span class="material-symbols-outlined text-headline-sm text-secondary">kitchen</span>
+        Products &amp; Inventory
+      </a>
+
+      <a href="{% url 'admin_classic_models' %}" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg shadow-sm transition-all">
+        <span class="material-symbols-outlined text-headline-sm text-secondary">tune</span>
+        Classic ModelAdmin
+      </a>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- OPERATIONAL KPI STRIP (5 Bento Metric Cards)                  -->
+  <!-- ============================================================== -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md mb-space-xl">
+
+    <!-- Total Logged Events -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between border border-surface-container/60">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Total Audit Events</span>
+        <span class="p-1.5 rounded-lg bg-surface-container text-on-surface">
+          <span class="material-symbols-outlined text-headline-sm">receipt_long</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-surface font-bold">{{ total_events }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-semibold">Immutable Logs</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+        <span>Across all depot operations</span>
+      </div>
+    </div>
+
+    <!-- Inflow (+ Restocks) -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between border border-surface-container/60">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Units Restocked (+)</span>
+        <span class="p-1.5 rounded-lg bg-tertiary-fixed/40 text-on-tertiary-container">
+          <span class="material-symbols-outlined text-headline-sm">north_east</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-tertiary-container font-bold">+{{ total_inflow }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">Inflow</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-tertiary-container flex items-center gap-1 font-semibold">
+        <span class="material-symbols-outlined text-sm">trending_up</span> Factory &amp; depot intake
+      </div>
+    </div>
+
+    <!-- Outflow (- Dispatches) -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between border border-surface-container/60">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Units Dispatched (-)</span>
+        <span class="p-1.5 rounded-lg bg-error-container text-on-error-container">
+          <span class="material-symbols-outlined text-headline-sm">south_east</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-error font-bold">-{{ total_outflow }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-bold">Sales Outflow</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-error flex items-center gap-1 font-medium">
+        <span>Customer fulfillments</span>
+      </div>
+    </div>
+
+    <!-- Net Velocity Balance -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between border border-surface-container/60">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Net Depot Velocity</span>
+        <span class="p-1.5 rounded-lg bg-secondary-fixed/40 text-on-secondary-fixed-variant">
+          <span class="material-symbols-outlined text-headline-sm">balance</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric {% if net_velocity >= 0 %}text-secondary{% else %}text-error{% endif %} font-bold">
+          {% if net_velocity > 0 %}+{% endif %}{{ net_velocity }}
+        </span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold">Net Balance</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-secondary flex items-center gap-1 font-semibold">
+        <span>Current turnover cycle</span>
+      </div>
+    </div>
+
+    <!-- SKUs Audited -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between border border-surface-container/60">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">SKUs Audited</span>
+        <span class="p-1.5 rounded-lg bg-surface-container text-on-surface">
+          <span class="material-symbols-outlined text-headline-sm">tune</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-surface font-bold">{{ skus_affected }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-semibold">Active Models</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+        <span>Distinct catalog items</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- FILTER STRIP & SEARCH TOOLBAR                                  -->
+  <!-- ============================================================== -->
+  <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-lg border border-surface-container/60 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+    
+    <!-- Left: Search Box -->
+    <form method="get" class="flex items-center gap-2 flex-1 max-w-md">
+      {% if selected_type %}<input type="hidden" name="type" value="{{ selected_type }}"/>{% endif %}
+      {% if selected_brand %}<input type="hidden" name="brand" value="{{ selected_brand }}"/>{% endif %}
+      <div class="relative w-full">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-headline-sm text-on-surface-variant">search</span>
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by model, appliance name, order ID..." 
+               class="w-full h-9 pl-9 pr-8 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-secondary focus:bg-surface-container-lowest transition-all">
+        {% if q %}
+        <a href="?{% if selected_type %}type={{ selected_type }}&amp;{% endif %}{% if selected_brand %}brand={{ selected_brand }}{% endif %}" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-sm">&times;</a>
+        {% endif %}
+      </div>
+      <button type="submit" class="px-space-md h-9 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md rounded-lg transition-colors shrink-0">
+        Filter
+      </button>
+    </form>
+
+    <!-- Center/Right: Category Pills & Brand Filter -->
+    <div class="flex flex-wrap items-center gap-space-xs">
+      
+      <!-- Type Filter Pills -->
+      <a href="?{% if q %}q={{ q }}&amp;{% endif %}{% if selected_brand %}brand={{ selected_brand }}&amp;{% endif %}" 
+         class="px-space-sm h-8 rounded-lg font-label-sm text-label-sm flex items-center gap-1 transition-colors {% if not selected_type %}bg-primary text-on-primary font-bold shadow-sm{% else %}bg-surface-container-low hover:bg-surface-container text-on-surface{% endif %}">
+        All Events
+      </a>
+
+      <a href="?type=inflow{% if q %}&amp;q={{ q }}{% endif %}{% if selected_brand %}&amp;brand={{ selected_brand }}{% endif %}" 
+         class="px-space-sm h-8 rounded-lg font-label-sm text-label-sm flex items-center gap-1 transition-colors {% if selected_type == 'inflow' %}bg-tertiary-fixed text-on-tertiary-fixed font-bold shadow-sm{% else %}bg-surface-container-low hover:bg-surface-container text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm">north_east</span>
+        Restocks (+)
+      </a>
+
+      <a href="?type=outflow{% if q %}&amp;q={{ q }}{% endif %}{% if selected_brand %}&amp;brand={{ selected_brand }}{% endif %}" 
+         class="px-space-sm h-8 rounded-lg font-label-sm text-label-sm flex items-center gap-1 transition-colors {% if selected_type == 'outflow' %}bg-error-container text-on-error-container font-bold shadow-sm{% else %}bg-surface-container-low hover:bg-surface-container text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm">south_east</span>
+        Dispatches (-)
+      </a>
+
+      <a href="?type=order{% if q %}&amp;q={{ q }}{% endif %}{% if selected_brand %}&amp;brand={{ selected_brand }}{% endif %}" 
+         class="px-space-sm h-8 rounded-lg font-label-sm text-label-sm flex items-center gap-1 transition-colors {% if selected_type == 'order' %}bg-secondary-fixed text-on-secondary-fixed font-bold shadow-sm{% else %}bg-surface-container-low hover:bg-surface-container text-on-surface{% endif %}">
+        Customer Orders
+      </a>
+
+      <a href="?type=manual{% if q %}&amp;q={{ q }}{% endif %}{% if selected_brand %}&amp;brand={{ selected_brand }}{% endif %}" 
+         class="px-space-sm h-8 rounded-lg font-label-sm text-label-sm flex items-center gap-1 transition-colors {% if selected_type == 'manual' %}bg-surface-container-highest text-on-surface font-bold shadow-sm{% else %}bg-surface-container-low hover:bg-surface-container text-on-surface{% endif %}">
+        Manual Adjustments
+      </a>
+
+      <!-- Brand Filter Dropdown -->
+      <div class="relative ml-2">
+        <form method="get" id="brandForm">
+          {% if q %}<input type="hidden" name="q" value="{{ q }}"/>{% endif %}
+          {% if selected_type %}<input type="hidden" name="type" value="{{ selected_type }}"/>{% endif %}
+          <select name="brand" onchange="document.getElementById('brandForm').submit()" 
+                  class="h-8 pl-2 pr-7 bg-surface-container-low hover:bg-surface-container rounded-lg font-label-sm text-label-sm text-on-surface border-none focus:outline-none focus:ring-1 focus:ring-secondary transition-colors cursor-pointer">
+            <option value="all" {% if not selected_brand or selected_brand == 'all' %}selected{% endif %}>All Brands</option>
+            {% for b in brands %}
+            <option value="{{ b.id }}" {% if selected_brand == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      {% if q or selected_type or selected_brand %}
+      <a href="/admin/core/stockhistory/" class="px-space-xs h-8 text-secondary hover:text-on-secondary-container font-label-sm text-label-sm flex items-center ml-1">
+        Reset
+      </a>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- STOCK MOVEMENT LOGS DATA TABLE                                -->
+  <!-- ============================================================== -->
+  <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container/60 overflow-hidden">
+    
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-surface-container bg-surface-container-low/50 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+            <th class="py-space-sm px-space-md">Timestamp</th>
+            <th class="py-space-sm px-space-md">Refrigerator SKU</th>
+            <th class="py-space-sm px-space-md">Brand</th>
+            <th class="py-space-sm px-space-md text-center">Movement Delta</th>
+            <th class="py-space-sm px-space-md text-center">Depot Balance</th>
+            <th class="py-space-sm px-space-md">Transaction Reason</th>
+            <th class="py-space-sm px-space-md">Reference</th>
+            <th class="py-space-sm px-space-md text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-body-sm font-normal">
+          {% for log in logs %}
+          <tr class="hover:bg-surface-container-low/60 transition-colors group">
+            
+            <!-- 1. Timestamp -->
+            <td class="py-space-sm px-space-md whitespace-nowrap">
+              <div class="flex flex-col">
+                <span class="font-data-mono text-data-mono font-semibold text-on-surface">
+                  {{ log.timestamp|date:"d M Y, h:i A" }}
+                </span>
+                <span class="font-label-sm text-[11px] text-on-surface-variant">
+                  {{ log.timestamp|timesince }} ago
+                </span>
+              </div>
+            </td>
+
+            <!-- 2. Product Name & Thumb -->
+            <td class="py-space-sm px-space-md">
+              <div class="flex items-center gap-space-sm min-w-[240px]">
+                {% if log.product.image %}
+                <img src="{{ log.product.image.url }}" alt="{{ log.product.name }}" class="w-10 h-10 object-contain rounded-lg border border-surface-container bg-white p-0.5 shrink-0 shadow-2xs"/>
+                {% else %}
+                <div class="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center font-bold text-xs shrink-0">
+                  ❄️
+                </div>
+                {% endif %}
+                <div class="flex flex-col min-w-0">
+                  <a href="/admin/core/product/{{ log.product.id }}/change/" class="font-label-md text-label-md font-semibold text-on-surface hover:text-secondary truncate">
+                    {{ log.product.name }}
+                  </a>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="font-data-mono text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">
+                      {{ log.product.model_number }}
+                    </span>
+                    <span class="text-[11px] text-on-surface-variant">
+                      {{ log.product.capacity_litres }}L
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <!-- 3. Brand -->
+            <td class="py-space-sm px-space-md whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface font-medium">
+                {{ log.product.brand.name }}
+              </span>
+            </td>
+
+            <!-- 4. Movement Delta -->
+            <td class="py-space-sm px-space-md text-center whitespace-nowrap">
+              {% if log.quantity_changed > 0 %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-data-mono text-data-mono font-bold bg-tertiary-fixed text-on-tertiary-fixed shadow-2xs">
+                <span class="material-symbols-outlined text-xs">north_east</span>
+                +{{ log.quantity_changed }} Units
+              </span>
+              {% elif log.quantity_changed < 0 %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-data-mono text-data-mono font-bold bg-error-container text-on-error-container shadow-2xs">
+                <span class="material-symbols-outlined text-xs">south_east</span>
+                {{ log.quantity_changed }} Units
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-data-mono text-data-mono font-medium bg-surface-container text-on-surface-variant">
+                0 Units
+              </span>
+              {% endif %}
+            </td>
+
+            <!-- 5. Remaining Depot Stock -->
+            <td class="py-space-sm px-space-md text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5 font-data-mono font-bold">
+                <span class="text-on-surface">{{ log.remaining_stock }}</span>
+                {% if log.remaining_stock > 5 %}
+                <span class="w-2 h-2 rounded-full bg-on-tertiary-container" title="In Stock"></span>
+                {% elif log.remaining_stock >= 1 %}
+                <span class="w-2 h-2 rounded-full bg-secondary-fixed-dim" title="Low Stock"></span>
+                {% else %}
+                <span class="w-2 h-2 rounded-full bg-error" title="Out of Stock"></span>
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- 6. Change Reason -->
+            <td class="py-space-sm px-space-md">
+              <div class="flex items-center gap-1.5">
+                {% if 'Order' in log.change_type %}
+                <span class="p-1 rounded bg-secondary-fixed/30 text-on-secondary-fixed-variant">
+                  <span class="material-symbols-outlined text-sm">shopping_cart</span>
+                </span>
+                {% elif 'Intake' in log.change_type or 'Delivery' in log.change_type or 'Restock' in log.change_type %}
+                <span class="p-1 rounded bg-tertiary-fixed/30 text-on-tertiary-container">
+                  <span class="material-symbols-outlined text-sm">archive</span>
+                </span>
+                {% else %}
+                <span class="p-1 rounded bg-surface-container text-on-surface">
+                  <span class="material-symbols-outlined text-sm">edit_note</span>
+                </span>
+                {% endif %}
+                <span class="font-body-md text-body-md text-on-surface font-medium truncate max-w-[200px]" title="{{ log.change_type }}">
+                  {{ log.change_type }}
+                </span>
+              </div>
+            </td>
+
+            <!-- 7. Order / Reference -->
+            <td class="py-space-sm px-space-md whitespace-nowrap">
+              {% if log.order %}
+              <a href="/admin/orders/?q={{ log.order.order_id }}" class="inline-flex items-center gap-1 font-data-mono text-[11px] text-secondary hover:underline font-bold">
+                <span class="material-symbols-outlined text-xs">open_in_new</span>
+                #{{ log.order.order_id }}
+              </a>
+              {% else %}
+              <span class="font-data-mono text-[11px] text-on-surface-variant">
+                Depot Batch Entry
+              </span>
+              {% endif %}
+            </td>
+
+            <!-- 8. Actions -->
+            <td class="py-space-sm px-space-md text-right whitespace-nowrap">
+              <div class="flex items-center justify-end gap-1">
+                <a href="/admin/core/product/{{ log.product.id }}/change/" title="Edit Product in Admin" 
+                   class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+                  <span class="material-symbols-outlined text-sm">edit</span>
+                </a>
+                <a href="/refrigerators/{{ log.product.id }}/" target="_blank" title="View in Storefront" 
+                   class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-secondary transition-colors">
+                  <span class="material-symbols-outlined text-sm">visibility</span>
+                </a>
+              </div>
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="py-12 px-space-md text-center text-on-surface-variant">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-4xl text-on-surface-variant/50">inventory_2</span>
+                <span class="font-headline-sm text-headline-sm font-semibold">No stock movements found</span>
+                <p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm">
+                  No records match your active query filters. Try clearing your filters or log a new stock movement.
+                </p>
+                <button onclick="openStockModal()" class="mt-2 inline-flex items-center gap-1.5 px-space-md h-8 bg-primary text-on-primary font-label-sm text-label-sm rounded-lg">
+                  <span class="material-symbols-outlined text-sm">add</span> Log Stock Movement
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table Footer Note -->
+    <div class="px-space-md py-space-sm bg-surface-container-low/40 border-t border-surface-container flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-variant font-body-sm">
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm text-on-tertiary-container">verified</span>
+        <span>Showing up to 120 most recent warehouse transactions. Log records are audit-trail protected.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/admin/core/product/" class="text-secondary hover:underline font-label-sm">Standard ProductAdmin →</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ============================================================== -->
+<!-- MODAL: LOG MANUAL STOCK MOVEMENT                              -->
+<!-- ============================================================== -->
+<div id="stockModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full shadow-2xl border border-surface-container overflow-hidden animate-in fade-in zoom-in duration-150">
+    
+    <!-- Modal Header -->
+    <div class="px-space-lg py-space-md bg-surface-container-low/60 border-b border-surface-container flex items-center justify-between">
+      <div class="flex items-center gap-space-xs">
+        <span class="p-1.5 rounded-lg bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-headline-sm">add_box</span>
+        </span>
+        <div>
+          <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Log Stock Movement</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Update depot inventory &amp; record audit entry</p>
+        </div>
+      </div>
+      <button onclick="closeStockModal()" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Modal Form -->
+    <form method="post" action="{% url 'admin_log_stock_movement' %}" class="p-space-lg flex flex-col gap-space-md">
+      {% csrf_token %}
+
+      <!-- Product Selection -->
+      <div>
+        <label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">
+          Select Refrigerator Model *
+        </label>
+        <select name="product_id" id="modal_product_select" required onchange="updateModalStockPreview()"
+                class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface border border-surface-container focus:outline-none focus:ring-1 focus:ring-secondary">
+          <option value="" disabled selected>— Choose Refrigerator —</option>
+          {% for p in products %}
+          <option value="{{ p.id }}" data-current-stock="{{ p.stock_quantity }}">
+            {{ p.brand.name }} {{ p.name }} (Current: {{ p.stock_quantity }} units)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Movement Type -->
+      <div>
+        <label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">
+          Movement Type / Nature *
+        </label>
+        <select name="change_type" required 
+                class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface border border-surface-container focus:outline-none focus:ring-1 focus:ring-secondary">
+          <option value="Warehouse Intake">Warehouse Intake / Factory Lot (+)</option>
+          <option value="Depot Restock">Depot Restock &amp; Transfer (+)</option>
+          <option value="Manual Adjustment" selected>Manual Correction / Reconciliation (+ or -)</option>
+          <option value="Damage / Scrap Write-off">Damage / Scrap Disposal (-)</option>
+          <option value="Floor Demo Unit Allocation">Floor Demo Model Allocation (-)</option>
+        </select>
+      </div>
+
+      <!-- Quantity Changed -->
+      <div class="grid grid-cols-2 gap-space-md">
+        <div>
+          <label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">
+            Units to Add / Deduct *
+          </label>
+          <input type="number" name="quantity_changed" id="modal_qty_input" required value="1" oninput="updateModalStockPreview()"
+                 placeholder="e.g. 5 or -2"
+                 class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-data-mono text-body-sm text-on-surface border border-surface-container focus:outline-none focus:ring-1 focus:ring-secondary"/>
+          <span class="font-label-sm text-[11px] text-on-surface-variant">Use negative (e.g. -2) for deduction</span>
+        </div>
+
+        <div>
+          <label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">
+            Calculated New Balance
+          </label>
+          <div class="w-full h-10 px-3 bg-surface-container rounded-lg font-data-mono text-body-sm font-bold text-on-surface flex items-center justify-between">
+            <span id="modal_calc_preview">—</span>
+            <span class="font-label-sm text-xs text-on-surface-variant font-normal">units</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operational Note / Reason -->
+      <div>
+        <label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">
+          Reason / PO Reference / Remarks (Optional)
+        </label>
+        <input type="text" name="notes" placeholder="e.g. Vendor Inward PO-8812, Physical stock audit"
+               class="w-full h-10 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface border border-surface-container focus:outline-none focus:ring-1 focus:ring-secondary"/>
+      </div>
+
+      <!-- Buttons -->
+      <div class="mt-space-sm pt-space-md border-t border-surface-container flex items-center justify-end gap-space-sm">
+        <button type="button" onclick="closeStockModal()" 
+                class="px-space-md h-9 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md rounded-lg transition-colors">
+          Cancel
+        </button>
+        <button type="submit" 
+                class="px-space-lg h-9 bg-primary text-on-primary font-label-md text-label-md rounded-lg shadow-sm hover:opacity-90 transition-all font-semibold">
+          Confirm Movement
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<script>
+  function openStockModal() {
+    document.getElementById('stockModal').classList.remove('hidden');
+    updateModalStockPreview();
+  }
+
+  function closeStockModal() {
+    document.getElementById('stockModal').classList.add('hidden');
+  }
+
+  function updateModalStockPreview() {
+    const sel = document.getElementById('modal_product_select');
+    const opt = sel.options[sel.selectedIndex];
+    const qtyInput = document.getElementById('modal_qty_input');
+    const preview = document.getElementById('modal_calc_preview');
+
+    if (!opt || !opt.dataset.currentStock) {
+      preview.innerText = '—';
+      return;
+    }
+
+    const current = parseInt(opt.dataset.currentStock, 10) || 0;
+    const delta = parseInt(qtyInput.value, 10) || 0;
+    const newStock = Math.max(0, current + delta);
+    preview.innerText = newStock;
+  }
+</script>
+{% endblock %}

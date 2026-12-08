@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Customer Sign In — FridgeSmart{% endblock %}
+
+{% block content %}
+<div class="auth-page-container">
+    <div class="auth-card">
+        <div class="auth-header text-center">
+            <div class="brand-icon auth-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" />
+                    <line x1="5" y1="10" x2="19" y2="10" />
+                    <line x1="8" y1="5" x2="8" y2="7" />
+                    <line x1="8" y1="13" x2="8" y2="16" />
+                </svg>
+            </div>
+            <h1 class="auth-brand-title">Fridge<span class="brand-highlight">Smart</span></h1>
+            <p class="auth-tagline">Smart Cooling. Smarter Choice.</p>
+            <div class="auth-welcome-text">Sign in to browse refrigerator catalog and multi-view gallery</div>
+        </div>
+
+        <form method="post" action="{% url 'core:login' %}" class="auth-form" id="loginForm">
+            {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_username">Username or Email</label>
+                <div class="input-with-icon">
+                    <input type="text" name="username" autofocus required id="id_username" class="form-control" placeholder="Enter your username or email">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">Password</label>
+                <div class="password-input-wrap">
+                    <input type="password" name="password" required id="id_password" class="form-control" placeholder="••••••••">
+                    <button type="button" class="password-toggle" data-password-toggle="id_password" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path data-eye-open d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                            <circle data-eye-open cx="12" cy="12" r="3"></circle>
+                            <path data-eye-closed hidden d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3 3.8M6.2 6.2A16 16 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn" style="margin-top: 14px;">
+                Sign In &rarr;
+            </button>
+        </form>
+
+        <div class="auth-footer text-center">
+            <p>New to FridgeSmart? <a href="{% url 'core:register' %}">Create customer account &rarr;</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Gateway — FridgeSmart{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+
+    <!-- Page Header & Steps -->
+    <div class="page-header-simple">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'core:home' %}">Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'core:cart' %}">Cart</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'core:checkout' %}">Checkout</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Payment</span>
+        </nav>
+        <h1 class="page-title">Payment Gateway</h1>
+        <p class="page-subtitle">Choose a payment method to complete your order.</p>
+    </div>
+
+    <!-- Multi-step Indicator -->
+    <div class="checkout-steps-bar">
+        <div class="step-item completed">
+            <span class="step-num">✓</span>
+            <span class="step-label">Cart</span>
+        </div>
+        <div class="step-connector active"></div>
+        <div class="step-item completed">
+            <span class="step-num">✓</span>
+            <span class="step-label">Delivery Address</span>
+        </div>
+        <div class="step-connector active"></div>
+        <div class="step-item current">
+            <span class="step-num">3</span>
+            <span class="step-label">Payment</span>
+        </div>
+    </div>
+
+    <!-- Payment simulation notice -->
+    <div class="demo-gateway-banner">
+        <div class="demo-banner-icon">🔒</div>
+        <div class="demo-banner-content">
+            <strong>Payment preview</strong>
+            <p>This checkout does not connect to a bank. No payment details are collected and no money will be charged.</p>
+        </div>
+    </div>
+
+    <div class="payment-layout-grid">
+
+        <!-- Left: Payment Options & Forms -->
+        <div class="payment-methods-column">
+            <div class="payment-card">
+                <h2 class="payment-card-title">Choose Payment Method</h2>
+
+                <form method="post" action="{% url 'core:demo_payment' order.order_id %}" id="paymentForm">
+                    {% csrf_token %}
+
+                    <!-- Payment Method Tabs / Radio Buttons -->
+                    <div class="payment-method-selector">
+
+                        <!-- 1. UPI Option -->
+                        <label class="method-option-card selected" id="opt-upi" onclick="selectPaymentMethod('UPI')">
+                            <input type="radio" name="payment_method" value="UPI" checked class="method-radio">
+                            <div class="method-info">
+                                <div class="method-title-row">
+                                    <span class="method-title">UPI / QR Code</span>
+                                    <span class="method-badge">UPI</span>
+                                </div>
+                                <span class="method-desc">Google Pay, PhonePe, Amazon Pay</span>
+                            </div>
+                            <div class="method-logo-group">
+                                <span class="upi-logo-chip">UPI</span>
+                            </div>
+                        </label>
+
+                        <!-- 2. Card Option -->
+                        <label class="method-option-card" id="opt-card" onclick="selectPaymentMethod('CARD')">
+                            <input type="radio" name="payment_method" value="CARD" class="method-radio">
+                            <div class="method-info">
+                                <div class="method-title-row">
+                                    <span class="method-title">Credit / Debit Card</span>
+                                    <span class="method-badge">Card</span>
+                                </div>
+                                <span class="method-desc">Visa, MasterCard, RuPay, Maestro</span>
+                            </div>
+                            <div class="method-logo-group">
+                                <span class="card-logo-chip">VISA</span>
+                                <span class="card-logo-chip">MC</span>
+                            </div>
+                        </label>
+
+                        <!-- 3. Cash on Delivery -->
+                        <label class="method-option-card" id="opt-cod" onclick="selectPaymentMethod('COD')">
+                            <input type="radio" name="payment_method" value="COD" class="method-radio">
+                            <div class="method-info">
+                                <div class="method-title-row">
+                                    <span class="method-title">Cash on Delivery (COD)</span>
+                                    <span class="method-badge">Doorstep</span>
+                                </div>
+                                <span class="method-desc">Pay cash when your refrigerator is delivered and unboxed</span>
+                            </div>
+                            <div class="method-logo-group">
+                                <span class="cod-icon">💵</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Payment method details -->
+                    <div class="payment-detail-panel" id="panel-upi">
+                        <h3 class="panel-heading">Choose a UPI app</h3>
+                        <input type="hidden" name="upi_app" id="upiAppInput" value="gpay">
+                        <div class="upi-app-options" role="group" aria-label="Choose a UPI app">
+                            <button type="button" class="upi-app-option selected" data-upi-app="gpay" aria-pressed="true">
+                                <span class="upi-app-mark gpay-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 48 48" focusable="false">
+                                        <path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-3-.4-4.4H24v8.3h11a9.4 9.4 0 0 1-4.1 6.2v5.4h6.7c3.9-3.6 6-8.9 6-15.5Z"/>
+                                        <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.4c-1.8 1.2-4 2-6.8 2-5.2 0-9.7-3.5-11.3-8.2H5.8v5.5A20 20 0 0 0 24 44Z"/>
+                                        <path fill="#FBBC05" d="M12.7 27.5a12 12 0 0 1 0-7v-5.6H5.8a20 20 0 0 0 0 18.2l6.9-5.6Z"/>
+                                        <path fill="#EA4335" d="M24 12.3c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4 20 20 0 0 0 5.8 14.9l6.9 5.6c1.6-4.7 6.1-8.2 11.3-8.2Z"/>
+                                    </svg>
+                                </span>
+                                <span class="upi-app-copy"><span class="upi-app-name">Google Pay</span><span class="upi-app-caption">Pay with GPay</span></span>
+                            </button>
+                            <button type="button" class="upi-app-option" data-upi-app="phonepe" aria-pressed="false">
+                                <span class="upi-app-mark phonepe-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 48 48" focusable="false">
+                                        <circle cx="24" cy="24" r="22" fill="#5F259F"/>
+                                        <path d="M18 35V13h9.2a8 8 0 0 1 0 16H24v6h-6Zm6-12h3.1a2 2 0 1 0 0-4H24v4Z" fill="#fff"/>
+                                    </svg>
+                                </span>
+                                <span class="upi-app-copy"><span class="upi-app-name">PhonePe</span><span class="upi-app-caption">Pay with PhonePe</span></span>
+                            </button>
+                            <button type="button" class="upi-app-option" data-upi-app="amazon_pay" aria-pressed="false">
+                                <span class="upi-app-mark amazonpay-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 72 48" focusable="false">
+                                        <text x="3" y="22" fill="#232F3E" font-size="18" font-weight="700" font-family="Arial, sans-serif">amazon</text>
+                                        <text x="5" y="39" fill="#232F3E" font-size="15" font-weight="700" font-family="Arial, sans-serif">pay</text>
+                                        <path d="M20 40c12 6 29 5 40-2" fill="none" stroke="#FF9900" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="m56 35 5 3-5 3" fill="none" stroke="#FF9900" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                <span class="upi-app-copy"><span class="upi-app-name">Amazon Pay</span><span class="upi-app-caption">Pay with Amazon</span></span>
+                            </button>
+                        </div>
+                        <p class="upi-app-selection" id="upiAppSelection" role="status" aria-live="polite">
+                            Google Pay selected. This checkout preview does not open a payment app or process a UPI payment.
+                        </p>
+
+                        <h3 class="panel-heading">Order QR Code</h3>
+                        <div class="demo-qr-preview">
+                            <div class="qr-box">
+                                <img src="{{ qr_code_data_uri }}" alt="QR code with order {{ order.order_id }} and total amount ₹{{ order.total_amount|floatformat:2 }}">
+                            </div>
+                            <span class="qr-subtext">Scan to view this order reference and amount. This QR code does not request a bank payment.</span>
+                        </div>
+                    </div>
+
+                    <!-- Card payment preview -->
+                    <div class="payment-detail-panel" id="panel-card" style="display: none;">
+                        <h3 class="panel-heading">Card payment</h3>
+                        <p class="field-hint">No card number, expiry date, or security code is needed. Continue to preview the simulated checkout.</p>
+                    </div>
+
+                    <!-- Panel 3: COD Notice -->
+                    <div class="payment-detail-panel" id="panel-cod" style="display: none;">
+                        <div class="cod-banner-box">
+                            <span class="cod-big-icon">📦</span>
+                            <h4>Pay with Cash at Doorstep</h4>
+                            <p>You can pay via Cash or UPI to the delivery executive when your refrigerator arrives at your address.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pay Now Submit Button -->
+                    <div class="payment-submit-wrapper">
+                        <button type="submit" class="btn btn-primary btn-block btn-xl" id="btnPayNow">
+                            <span id="payBtnIcon">🔒</span>
+                            <span id="payBtnText">Pay Now ₹{{ order.total_amount|floatformat:0 }}</span>
+                        </button>
+                        <p class="payment-security-note">
+                            🛡️ Payment processing is simulated; no bank transaction is made.
+                        </p>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: Order Brief Sidebar -->
+        <div class="payment-summary-column">
+            <div class="order-summary-card">
+                <div class="summary-top-head">
+                    <span class="order-ref-badge">Order ID: {{ order.order_id }}</span>
+                    <span class="status-pill status-pending">Pending Payment</span>
+                </div>
+
+                <h3 class="summary-card-title">Order Total</h3>
+                <div class="payment-amount-display">
+                    <span class="currency-symbol">₹</span>
+                    <span class="amount-number">{{ order.total_amount|floatformat:0 }}</span>
+                </div>
+
+                <!-- Products in Order -->
+                <div class="summary-items-list compact-items-list">
+                    {% for item in order.items.all %}
+                    <div class="summary-item-mini">
+                        <div class="mini-img-wrap">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                            {% else %}
+                                <img src="{% static 'images/placeholder_refrigerator.jpg' %}" alt="{{ item.product.name }}">
+                            {% endif %}
+                        </div>
+                        <div class="mini-meta">
+                            <span class="mini-brand">{{ item.product.brand.name }}</span>
+                            <h4 class="mini-name">{{ item.product.name }}</h4>
+                            <div class="mini-qty-price">
+                                <span>Qty: {{ item.quantity }}</span>
+                                <strong class="mini-subtotal">₹{{ item.total_price|floatformat:0 }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Delivery Destination -->
+                <div class="destination-summary-box">
+                    <span class="dest-title">📍 Delivery To:</span>
+                    <strong class="dest-name">{{ order.full_name }}</strong>
+                    <p class="dest-address">{{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+                    <span class="dest-phone">📞 {{ order.phone }}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Payment Method Switcher Script -->
+<script>
+    const upiAppNames = {
+        gpay: 'Google Pay',
+        phonepe: 'PhonePe',
+        amazon_pay: 'Amazon Pay'
+    };
+
+    document.querySelectorAll('[data-upi-app]').forEach(button => {
+        button.addEventListener('click', () => {
+            const app = button.dataset.upiApp;
+            document.getElementById('upiAppInput').value = app;
+            document.querySelectorAll('[data-upi-app]').forEach(option => {
+                const isSelected = option === button;
+                option.setAttribute('aria-pressed', String(isSelected));
+                option.classList.toggle('selected', isSelected);
+            });
+            document.getElementById('upiAppSelection').textContent =
+                `${upiAppNames[app]} selected. This checkout preview will not open a payment app or process a UPI payment.`;
+        });
+    });
+
+    function selectPaymentMethod(method) {
+        // Toggle selected styling
+        document.querySelectorAll('.method-option-card').forEach(el => el.classList.remove('selected'));
+        const optEl = document.getElementById('opt-' + method.toLowerCase());
+        if (optEl) {
+            optEl.classList.add('selected');
+            const radio = optEl.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        }
+
+        // Toggle panels
+        document.getElementById('panel-upi').style.display = (method === 'UPI') ? 'block' : 'none';
+        document.getElementById('panel-card').style.display = (method === 'CARD') ? 'block' : 'none';
+        document.getElementById('panel-cod').style.display = (method === 'COD') ? 'block' : 'none';
+
+        // Update button text
+        const btnText = document.getElementById('payBtnText');
+        const btnIcon = document.getElementById('payBtnIcon');
+        const amount = '{{ order.total_amount|floatformat:0 }}';
+        if (method === 'COD') {
+            btnIcon.textContent = '📦';
+            btnText.textContent = 'Confirm Order (Pay ₹' + amount + ' on Delivery)';
+        } else {
+            btnIcon.textContent = '🔒';
+            btnText.textContent = 'Pay Now ₹' + amount;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>{% block title %}{{ title }} | FridgeSmart Operations Admin{% endblock %}</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            surface: "#f8fafc",
+            background: "#f8fafc",
+            "on-surface": "#0f172a",
+            "on-surface-variant": "#475569",
+            primary: "#0284c7",
+            "on-primary": "#ffffff",
+            "primary-container": "#f0f9ff",
+            secondary: "#0284c7",
+            tertiary: "#0d9488",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f8fafc",
+            "surface-container": "#f1f5f9",
+            "surface-container-high": "#e2e8f0"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["Inter", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Force Modern Stitch Theme on Django Admin Core Elements */
+    :root {
+      color-scheme: light !important;
+      --primary: #0284c7 !important;
+      --body-bg: #f8fafc !important;
+      --body-fg: #0f172a !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    }
+
+    /* Reset vintage Django admin header and breadcrumb bars since we render custom ones */
+    #header, .breadcrumbs-wrapper-vintage {
+      display: none !important;
+    }
+
+    /* Custom Modern Breadcrumb Strip */
+    .stitch-breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .stitch-breadcrumb-bar a {
+      color: #0284c7;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .stitch-breadcrumb-bar a:hover {
+      color: #0369a1;
+      text-decoration: underline;
+    }
+    .stitch-breadcrumb-bar span.sep {
+      color: #cbd5e1;
+    }
+
+    /* Changelist Outer Structure */
+    #changelist {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      #changelist.filtered {
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        align-items: start;
+        gap: 20px;
+      }
+      #changelist.filtered #changelist-form {
+        grid-column: 1;
+      }
+      #changelist.filtered #changelist-filter {
+        grid-column: 2;
+      }
+    }
+
+    /* Changelist Toolbar & Actions */
+    #changelist #toolbar {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      padding: 12px 16px !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02) !important;
+      margin-bottom: 0 !important;
+    }
+    #changelist #toolbar form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #changelist #toolbar input[type="text"] {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 8px !important;
+      padding: 8px 12px !important;
+      font-size: 13.5px !important;
+      font-family: inherit !important;
+      min-width: 260px;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    #changelist #toolbar input[type="text"]:focus {
+      background: #ffffff;
+      border-color: #0284c7 !important;
+      outline: 2px solid rgba(2, 132, 199, 0.2) !important;
+    }
+    #changelist #toolbar input[type="submit"] {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 8px 16px !important;
+      font-weight: 700 !important;
+      font-size: 13px !important;
+      cursor: pointer !important;
+      box-shadow: 0 1px 2px rgba(2, 132, 199, 0.2) !important;
+      transition: opacity 0.15s ease;
+    }
+    #changelist #toolbar input[type="submit"]:hover {
+      opacity: 0.9;
+    }
+
+    /* Actions bar */
+    #changelist .actions {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      padding: 12px 16px !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+      flex-wrap: wrap !important;
+      color: #475569 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+    }
+    #changelist .actions select {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 8px !important;
+      padding: 6px 12px !important;
+      font-size: 13px !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-weight: 600 !important;
+    }
+    #changelist .actions button.button {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 7px 16px !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      box-shadow: 0 1px 2px rgba(2, 132, 199, 0.2) !important;
+    }
+    #changelist .actions button.button:hover {
+      opacity: 0.9;
+    }
+
+    /* Changelist Results Table */
+    #changelist .results {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      overflow: hidden !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
+    }
+    #changelist table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      margin: 0 !important;
+    }
+    #changelist table thead th {
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      color: #475569 !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.05em !important;
+      padding: 12px 16px !important;
+      text-align: left !important;
+    }
+    #changelist table thead th a {
+      color: #475569 !important;
+      text-decoration: none !important;
+    }
+    #changelist table tbody tr {
+      border-bottom: 1px solid #f1f5f9 !important;
+      transition: background 0.1s ease !important;
+    }
+    #changelist table tbody tr:hover {
+      background: #f8fafc !important;
+    }
+    #changelist table tbody td, #changelist table tbody th {
+      padding: 12px 16px !important;
+      font-size: 13.5px !important;
+      color: #0f172a !important;
+      vertical-align: middle !important;
+    }
+    #changelist table tbody th a {
+      color: #0284c7 !important;
+      font-weight: 700 !important;
+      text-decoration: none !important;
+    }
+    #changelist table tbody th a:hover {
+      text-decoration: underline !important;
+    }
+
+    /* Filters Sidebar */
+    #changelist-filter {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      padding: 18px !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
+    }
+    #changelist-filter h2 {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.04em !important;
+      margin: 0 0 14px 0 !important;
+      padding-bottom: 8px !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+    #changelist-filter h3 {
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: #64748b !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.03em !important;
+      margin: 14px 0 6px 0 !important;
+    }
+    #changelist-filter ul {
+      list-style: none !important;
+      padding: 0 !important;
+      margin: 0 0 12px 0 !important;
+    }
+    #changelist-filter li {
+      margin-bottom: 4px !important;
+    }
+    #changelist-filter li a {
+      display: block !important;
+      padding: 5px 10px !important;
+      border-radius: 6px !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: #334155 !important;
+      text-decoration: none !important;
+      transition: all 0.15s ease !important;
+    }
+    #changelist-filter li a:hover {
+      background: #f1f5f9 !important;
+      color: #0284c7 !important;
+    }
+    #changelist-filter li.selected a {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      font-weight: 700 !important;
+    }
+
+    /* Pagination */
+    .paginator {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      padding: 10px 16px !important;
+      font-size: 13px !important;
+      color: #64748b !important;
+      font-weight: 600 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+    }
+    .paginator a {
+      background: #f1f5f9 !important;
+      padding: 4px 10px !important;
+      border-radius: 6px !important;
+      color: #0284c7 !important;
+      text-decoration: none !important;
+      font-weight: 700 !important;
+    }
+
+    /* Changeform & Edit Layout */
+    .change-form-wrapper {
+      max-width: 100%;
+    }
+    fieldset.module {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      padding: 20px 24px !important;
+      margin-bottom: 24px !important;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+    }
+    fieldset.module h2 {
+      font-size: 16px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      margin: -20px -24px 18px -24px !important;
+      padding: 14px 24px !important;
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-top-left-radius: 14px !important;
+      border-top-right-radius: 14px !important;
+    }
+    .form-row {
+      padding: 12px 0 !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+    }
+    @media (min-width: 768px) {
+      .form-row {
+        flex-direction: row !important;
+        align-items: flex-start !important;
+      }
+      .form-row > label, .form-row .field-box > label {
+        width: 220px !important;
+        min-width: 220px !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+        font-size: 13.5px !important;
+        padding-top: 8px !important;
+      }
+    }
+    .form-row:last-child {
+      border-bottom: none !important;
+    }
+    input[type="text"], input[type="password"], input[type="email"], input[type="url"], input[type="number"], select, textarea {
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 8px !important;
+      padding: 8px 12px !important;
+      font-size: 13.5px !important;
+      color: #0f172a !important;
+      background: #ffffff !important;
+      font-family: inherit !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+      transition: all 0.15s ease !important;
+      max-width: 100% !important;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus, input[type="url"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+      border-color: #0284c7 !important;
+      outline: 2px solid rgba(2, 132, 199, 0.25) !important;
+    }
+    .help, .help-tooltip {
+      font-size: 12px !important;
+      color: #64748b !important;
+      margin-top: 4px !important;
+    }
+
+    .errornote {
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+      border: 1px solid #f87171 !important;
+      border-radius: 10px !important;
+      padding: 12px 18px !important;
+      font-weight: 700 !important;
+      font-size: 14px !important;
+      margin-bottom: 20px !important;
+    }
+    ul.errorlist {
+      background: #fef2f2 !important;
+      color: #dc2626 !important;
+      border-left: 3px solid #ef4444 !important;
+      padding: 6px 12px !important;
+      border-radius: 6px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      list-style: none !important;
+      margin: 4px 0 8px 0 !important;
+    }
+    .errors input, .errors select, .errors textarea {
+      border-color: #ef4444 !important;
+      background-color: #fef2f2 !important;
+    }
+
+    /* Submit Row */
+    .submit-row {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      padding: 16px 24px !important;
+      margin-top: 24px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 12px !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+    }
+    .submit-row input[type="submit"] {
+      border-radius: 8px !important;
+      padding: 9px 20px !important;
+      font-weight: 700 !important;
+      font-size: 13.5px !important;
+      cursor: pointer !important;
+      border: none !important;
+      transition: opacity 0.15s ease !important;
+    }
+    .submit-row input[type="submit"].default {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3) !important;
+    }
+    .submit-row input[type="submit"]:hover {
+      opacity: 0.9 !important;
+    }
+    .submit-row a.deletelink {
+      background: #fee2e2 !important;
+      color: #b91c1c !important;
+      border-color: #fecdd3 !important;
+      text-decoration: none !important;
+      transition: background 0.15s ease, border-color 0.15s ease !important;
+    }
+    .submit-row a.deletelink:hover {
+      background: #fecaca !important;
+      border-color: #fda4af !important;
+    }
+
+    /* Object Tools (Add button, History button) */
+    ul.object-tools {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      list-style: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    ul.object-tools li a {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      font-size: 13px !important;
+      padding: 8px 16px !important;
+      border-radius: 8px !important;
+      text-decoration: none !important;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.25) !important;
+      transition: opacity 0.15s ease !important;
+    }
+    ul.object-tools li a:hover {
+      opacity: 0.9 !important;
+    }
+    ul.object-tools li a.historylink {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      box-shadow: none !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    ul.object-tools li a.historylink:hover {
+      background: #e2e8f0 !important;
+    }
+
+    /* Inline Inlines (Tabular / Stacked) */
+    .inline-group {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      padding: 16px !important;
+      margin-bottom: 24px !important;
+    }
+    .inline-group h2 {
+      font-size: 15px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      margin: -16px -16px 14px -16px !important;
+      padding: 12px 18px !important;
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-top-left-radius: 14px !important;
+      border-top-right-radius: 14px !important;
+    }
+
+    /* Stacked inline forms (product gallery) */
+    .inline-related {
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      padding: 16px !important;
+      margin-bottom: 12px !important;
+      background: #ffffff !important;
+    }
+    .inline-related h3 {
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      margin: -16px -16px 12px -16px !important;
+      padding: 10px 16px !important;
+      background: #f8fafc !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-top-left-radius: 12px !important;
+      border-top-right-radius: 12px !important;
+    }
+    /* Inline delete controls (stacked inlines render "Delete" inside the header) */
+    .inline-related h3 {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      flex-wrap: wrap !important;
+    }
+    .inline-related h3 .delete {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: #b91c1c !important;
+      background: #fee2e2 !important;
+      border: 1px solid #fecaca !important;
+      border-radius: 8px !important;
+      padding: 4px 10px !important;
+      margin-left: auto !important;
+      white-space: nowrap !important;
+    }
+    .inline-related h3 .delete input[type="checkbox"] {
+      width: 14px !important;
+      height: 14px !important;
+      margin: 0 !important;
+      accent-color: #dc2626 !important;
+      cursor: pointer !important;
+    }
+    .inline-related .form-row:last-child {
+      border-bottom: none !important;
+    }
+
+    /* Add another Product Image button in Django Admin Inlines */
+    .add-row {
+      margin: 12px 0 18px 0 !important;
+    }
+    .add-row a {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 8px 16px !important;
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      text-decoration: none !important;
+      cursor: pointer !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+      transition: background 0.15s ease !important;
+    }
+    .add-row a:hover {
+      background: #0369a1 !important;
+    }
+    .add-row a::before {
+      content: '+';
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* FileField "Clear" checkbox styling */
+    .form-row p.file-upload {
+      font-size: 12.5px !important;
+      color: #475569 !important;
+    }
+    .form-row p.file-upload a {
+      color: #0284c7 !important;
+      font-weight: 600 !important;
+      text-decoration: underline !important;
+    }
+    .form-row p.file-upload span.clearable-file-input,
+    .form-row p.file-upload label[for$="-clear_id"] {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      background: #fee2e2 !important;
+      color: #b91c1c !important;
+      border: 1px solid #fecaca !important;
+      border-radius: 6px !important;
+      padding: 3px 8px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      margin-left: 8px !important;
+    }
+    .form-row p.file-upload input[type="checkbox"] {
+      accent-color: #dc2626 !important;
+      width: 14px !important;
+      height: 14px !important;
+      margin: 0 !important;
+      cursor: pointer !important;
+    }
+
+    /* Django admin delete-confirmation page */
+    #deleted-objects ~ form input[type="submit"] {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 9px 20px !important;
+      font-weight: 700 !important;
+      font-size: 13.5px !important;
+      cursor: pointer !important;
+      transition: opacity 0.15s ease !important;
+    }
+    #deleted-objects ~ form input[type="submit"]:hover {
+      opacity: 0.9 !important;
+    }
+    #deleted-objects ~ form a.cancel-link,
+    #deleted-objects ~ form .button.cancel-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 8px !important;
+      padding: 8px 16px !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      text-decoration: none !important;
+      transition: background 0.15s ease !important;
+    }
+    #deleted-objects ~ form a.cancel-link:hover {
+      background: #e2e8f0 !important;
+    }
+
+    /* File uploads */
+    input[type="file"] {
+      font-size: 13px !important;
+      color: #475569 !important;
+      max-width: 100% !important;
+    }
+    input[type="file"]::file-selector-button {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 8px !important;
+      padding: 6px 14px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      margin-right: 10px !important;
+      cursor: pointer !important;
+      transition: opacity 0.15s ease !important;
+    }
+    input[type="file"]::file-selector-button:hover {
+      opacity: 0.9 !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+
+  {% block extrahead %}{% endblock %}
+  {% block extrastyle %}{% endblock %}
+  {% block extra_js %}{% endblock %}
+</head>
+
+<body class="bg-surface font-sans text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900 {% block bodyclass %}{% endblock %}">
+
+  <!-- ============================================================== -->
+  <!-- HIGH-CONTRAST LIGHT SIDEBAR (FIXED LEFT)                       -->
+  <!-- ============================================================== -->
+  <aside class="fixed left-0 top-0 h-full w-64 bg-white z-50 flex flex-col justify-between border-r border-slate-200 shadow-sm">
+    <div class="flex flex-col flex-1 min-h-0">
+      
+      <!-- Brand Logo Header in Sidebar -->
+      <a href="{% url 'admin_dashboard' %}" class="h-16 px-4 flex items-center gap-3 bg-white border-b border-slate-100 hover:bg-slate-50 transition-colors">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          ❄️
+        </div>
+        <div class="flex flex-col leading-tight min-w-0">
+          <span class="text-base text-slate-900 font-extrabold tracking-tight truncate">FridgeSmart</span>
+          <span class="text-[11px] text-sky-600 font-bold uppercase tracking-wider">Ops &amp; Admin Portal</span>
+        </div>
+      </a>
+
+      <!-- Navigation Sections Container -->
+      <div class="overflow-y-auto flex-1 px-3 py-3 space-y-4">
+
+        <!-- 1. Core Operations -->
+        <div class="space-y-1">
+          <div class="px-2 py-1 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+            Core Operations
+          </div>
+          <nav class="space-y-1">
+            <a href="{% url 'admin_dashboard' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">bar_chart</span>
+                <span class="text-sm">Overview</span>
+              </div>
+            </a>
+            
+            <a href="{% url 'admin_products' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">kitchen</span>
+                <span class="text-sm">Products &amp; Inventory</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Alerts</span>
+            </a>
+
+            <a href="{% url 'admin_orders' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">shopping_bag</span>
+                <span class="text-sm">Orders &amp; Fulfillment</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Active</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- 2. Customer Service & After-Sales -->
+        <div class="space-y-1">
+          <div class="px-2 py-1 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+            Customer Service &amp; Claims
+          </div>
+          <nav class="space-y-1">
+            <a href="{% url 'admin_warranty' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">verified_user</span>
+                <span class="text-sm">Warranty &amp; Claims</span>
+              </div>
+            </a>
+
+            <a href="{% url 'admin_tickets' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">support_agent</span>
+                <span class="text-sm">Support Tickets Desk</span>
+              </div>
+            </a>
+
+            <a href="/admin/auth/user/" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">group</span>
+                <span class="text-sm">Customer Accounts</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Users</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- 3. System & Database -->
+        <div class="space-y-1">
+          <div class="px-2 py-1 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+            System &amp; Database
+          </div>
+          <nav class="space-y-1">
+            <a href="/admin/core/stockhistory/" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">manage_history</span>
+                <span class="text-sm">Stock Movement Logs</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">Audit</span>
+            </a>
+
+            <a href="/admin/core/" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">tune</span>
+                <span class="text-sm">Classic ModelAdmin</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">ORM</span>
+            </a>
+          </nav>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sidebar Bottom Profile Card -->
+    <div class="p-3 bg-slate-50 border-t border-slate-200 mt-auto">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+          {{ request.user.username|slice:":2"|upper }}
+        </div>
+        <div class="flex flex-col min-w-0 flex-1 leading-tight">
+          <span class="text-xs font-bold text-slate-900 truncate">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </span>
+          <span class="text-[11px] text-emerald-600 font-semibold truncate flex items-center gap-1 mt-0.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Superuser Active
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
+        <a class="text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1 transition-colors" href="{% url 'core:logout' %}">
+          <span class="material-symbols-outlined text-xs">logout</span> Sign Out
+        </a>
+        <span class="font-mono text-slate-400 text-[10px]">FridgeSmart v2.4</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================== -->
+  <!-- TOP HEADER & MAIN CANVAS (LIGHT & CRISP)                       -->
+  <!-- ============================================================== -->
+  <div class="pl-64">
+    <header class="fixed top-0 left-64 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs z-40 px-6 flex items-center justify-between gap-4">
+      
+      <!-- Top Breadcrumbs & Search -->
+      <div class="flex items-center gap-4 flex-1 max-w-3xl">
+        <div class="stitch-breadcrumb-bar">
+          <a href="{% url 'admin_dashboard' %}">Portal</a>
+          {% block breadcrumbs %}
+          <span class="sep">/</span>
+          <a href="{% url 'admin_classic_models' %}">Admin Core</a>
+          <span class="sep">/</span>
+          <span class="text-slate-800">{{ title|default:"Management" }}</span>
+          {% endblock %}
+        </div>
+      </div>
+
+      <!-- Top Right Badges & Controls -->
+      <div class="flex items-center gap-4 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-700 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Production Engine
+        </span>
+
+        <!-- Storefront Link -->
+        <a class="hidden lg:inline-flex items-center gap-1 font-semibold text-xs text-sky-700 hover:text-sky-900 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition-colors" href="{% url 'core:home' %}">
+          View Storefront →
+        </a>
+
+        <div class="flex items-center pl-1">
+          <div class="w-8 h-8 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-xs ring-2 ring-sky-200">
+            {{ request.user.username|slice:":2"|upper }}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Flash Notification Toast inside Admin -->
+    {% if messages %}
+    <div class="fixed top-20 right-6 z-50 flex flex-col gap-2 max-w-md">
+      {% for m in messages %}
+      <div class="flex items-center justify-between p-3 rounded-lg shadow-lg text-sm font-semibold transition-all {% if m.tags == 'success' %}bg-emerald-50 text-emerald-900 border border-emerald-300{% elif m.tags == 'error' %}bg-rose-50 text-rose-900 border border-rose-300{% else %}bg-white text-slate-900 border border-slate-200{% endif %}">
+        <span>{{ m }}</span>
+        <button onclick="this.parentElement.remove()" class="ml-3 text-lg font-bold opacity-70 hover:opacity-100">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Workspace Block -->
+    <main class="w-full pt-20 bg-slate-50 min-h-screen px-6 py-6">
+      
+      <!-- Content Header: Title & Action Tools -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          {% block pretitle %}{% endblock %}
+          <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            {% block content_title %}{{ title }}{% endblock %}
+          </h1>
+          {% block content_subtitle %}{% endblock %}
+        </div>
+        
+        <!-- Object Tools (e.g. Add Refrigerator, Add User) -->
+        <div>
+          {% block object-tools %}{% endblock %}
+        </div>
+      </div>
+
+      <!-- Main Django Content (change_list, change_form, delete, etc.) -->
+      <div class="w-full">
+        {% block content %}{% endblock %}
+      </div>
+
+      {% block footer %}{% endblock %}
+    </main>
+  </div>
+
+</body>
+</html>

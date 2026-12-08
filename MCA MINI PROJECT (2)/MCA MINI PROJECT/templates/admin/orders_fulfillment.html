@@ -1,0 +1,523 @@
+{% extends 'admin/stitch_base.html' %}
+{% load static %}
+
+{% block title %}Order Fulfillment &amp; Transactions Desk — FridgeSmart Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col w-full gap-space-lg">
+  
+  <!-- Header & Live Telemetry Bar -->
+  <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md">
+    <div class="flex flex-col gap-space-2xs">
+      <div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+        <span>Logistics &amp; Ledger</span>
+        <span class="text-outline-variant">•</span>
+        <span class="text-secondary font-mono">core.models.Order • Payment</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+        Order Fulfillment &amp; Transactions Desk
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Track refrigerator order shipments, customer delivery destinations, simulated payment records, and cold-chain carrier dispatch.
+      </p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex items-center gap-space-sm flex-wrap shrink-0">
+      <div class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-container-low rounded-lg shadow-sm border border-surface-container">
+        <span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container animate-pulse"></span>
+        <div class="flex flex-col">
+          <span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Cold-Chain Fleet</span>
+          <span class="font-label-md text-label-md text-on-surface font-semibold">98.4% On-Schedule</span>
+        </div>
+      </div>
+      <a href="/admin/core/order/" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-primary text-on-primary font-label-md text-label-md rounded-lg shadow-sm hover:opacity-90 transition-all">
+        <span class="material-symbols-outlined text-label-lg">tune</span>
+        Standard Django Orders
+      </a>
+    </div>
+  </div>
+
+  <!-- Realtime Pipeline KPI Highlights (4 Bento Cards) -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-space-md">
+    <!-- 1. Active In-Transit -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-surface-container">
+      <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+        <span>ACTIVE IN-TRANSIT</span>
+        <span class="material-symbols-outlined text-secondary">local_shipping</span>
+      </div>
+      <div class="mt-space-sm flex items-baseline gap-space-xs">
+        <span class="font-data-metric text-data-metric font-semibold text-on-surface">{{ in_transit_count }}</span>
+        <span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold bg-tertiary-fixed/30 px-1.5 py-0.5 rounded">Shipped / OFD</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+        <span>Delivery Protocol</span>
+        <span class="font-data-mono text-data-mono text-on-surface">Unboxing &amp; Demo</span>
+      </div>
+    </div>
+
+    <!-- 2. Pending Dispatch -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-surface-container">
+      <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+        <span>PENDING DISPATCH</span>
+        <span class="material-symbols-outlined text-secondary-container">inventory_2</span>
+      </div>
+      <div class="mt-space-sm flex items-baseline gap-space-xs">
+        <span class="font-data-metric text-data-metric font-semibold text-on-surface">{{ pending_dispatch_count }}</span>
+        <span class="font-label-sm text-label-sm text-on-secondary-fixed font-semibold bg-secondary-fixed/40 px-1.5 py-0.5 rounded">Queue Units</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+        <span>Warehouse SLA</span>
+        <span class="font-data-mono text-data-mono text-on-tertiary-container">Within 24 Hours</span>
+      </div>
+    </div>
+
+    <!-- 3. Total Volume -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-surface-container">
+      <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+        <span>ORDER VOLUME</span>
+        <span class="material-symbols-outlined text-on-tertiary-container">payments</span>
+      </div>
+      <div class="mt-space-sm flex items-baseline gap-space-xs">
+        <span class="font-data-metric text-data-metric font-semibold text-on-surface">₹{{ total_volume|floatformat:0 }}</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+        <span>Payment Gateway</span>
+        <span class="font-data-mono text-data-mono text-on-surface">Demo UPI / Cards</span>
+      </div>
+    </div>
+
+    <!-- 4. Successful Deliveries -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between border border-surface-container">
+      <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+        <span>DELIVERED ORDERS</span>
+        <span class="material-symbols-outlined text-on-tertiary-container">task_alt</span>
+      </div>
+      <div class="mt-space-sm flex items-baseline gap-space-xs">
+        <span class="font-data-metric text-data-metric font-semibold text-on-surface">{{ delivered_count }}</span>
+        <span class="font-label-sm text-label-sm text-on-surface-variant font-mono">Fulfilled</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+        <span>Transit Damage</span>
+        <span class="font-data-mono text-data-mono text-on-tertiary-container">0 Claims Reported</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline Tab Navigation with Counters -->
+  <div class="bg-surface-container-low p-1.5 rounded-xl flex items-center gap-1 overflow-x-auto shadow-sm border border-surface-container">
+    <a href="?tab=all" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'all' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>All Orders</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-surface-container-high text-on-surface">{{ tab_counts.all }}</span>
+    </a>
+    <a href="?tab=placed" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'placed' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Order Placed</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-surface-container-high text-on-surface">{{ tab_counts.placed }}</span>
+    </a>
+    <a href="?tab=confirmed" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'confirmed' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Confirmed</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-surface-container-high text-on-surface">{{ tab_counts.confirmed }}</span>
+    </a>
+    <a href="?tab=packed" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'packed' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Packed</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-surface-container-high text-on-surface">{{ tab_counts.packed }}</span>
+    </a>
+    <a href="?tab=shipped" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'shipped' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Shipped</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-secondary-fixed/50 text-secondary-fixed-dim font-bold">{{ tab_counts.shipped }}</span>
+    </a>
+    <a href="?tab=ofd" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'ofd' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Out for Delivery</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-secondary-fixed/50 text-secondary-fixed-dim font-bold">{{ tab_counts.ofd }}</span>
+    </a>
+    <a href="?tab=delivered" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'delivered' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Delivered</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-tertiary-fixed/40 text-on-tertiary-fixed font-bold">{{ tab_counts.delivered }}</span>
+    </a>
+    <a href="?tab=cancelled" class="px-space-md py-space-xs rounded-lg font-label-md text-label-md whitespace-nowrap transition-all flex items-center gap-2 {% if active_pipeline_tab == 'cancelled' %}bg-surface-container-lowest text-primary shadow-sm font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      <span>Cancelled</span>
+      <span class="px-1.5 py-0.5 rounded-full font-data-mono text-data-mono bg-error-container text-on-error-container">{{ tab_counts.cancelled }}</span>
+    </a>
+  </div>
+
+  <!-- Operational Filter Console -->
+  <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-surface-container">
+    <form method="get" action="{% url 'admin_orders' %}" class="flex flex-col xl:flex-row gap-space-sm items-stretch xl:items-center justify-between">
+      <input type="hidden" name="tab" value="{{ active_pipeline_tab }}">
+      
+      <!-- Search Input -->
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-headline-sm text-on-surface-variant">search</span>
+        <input class="w-full h-10 pl-10 pr-20 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-all" 
+               name="q" 
+               value="{{ q }}" 
+               placeholder="Search by Order ID (FS-XXXX), customer name, phone, city, or transaction reference..." 
+               type="text"/>
+      </div>
+
+      <!-- Faceted Selectors -->
+      <div class="flex items-center gap-space-xs flex-wrap">
+        <!-- Payment Method -->
+        <select name="payment_method" onchange="this.form.submit()" class="h-10 bg-surface-container-low text-on-surface font-label-sm text-label-sm px-space-sm rounded-lg focus:outline-none focus:bg-surface-container-lowest cursor-pointer">
+          <option value="all">Payment Method: All</option>
+          <option value="UPI" {% if selected_payment_method == 'UPI' %}selected{% endif %}>UPI</option>
+          <option value="CARD" {% if selected_payment_method == 'CARD' %}selected{% endif %}>Card</option>
+          <option value="COD" {% if selected_payment_method == 'COD' %}selected{% endif %}>Cash on Delivery (COD)</option>
+        </select>
+
+        <!-- Payment Status -->
+        <select name="payment_status" onchange="this.form.submit()" class="h-10 bg-surface-container-low text-on-surface font-label-sm text-label-sm px-space-sm rounded-lg focus:outline-none focus:bg-surface-container-lowest cursor-pointer">
+          <option value="all">Payment Status: All</option>
+          <option value="Completed" {% if selected_payment_status == 'Completed' %}selected{% endif %}>Completed (Paid)</option>
+          <option value="Pending" {% if selected_payment_status == 'Pending' %}selected{% endif %}>Pending Settlement</option>
+        </select>
+
+        <button type="submit" class="h-10 px-4 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm hover:opacity-90 transition-opacity">
+          Filter
+        </button>
+        <a href="{% url 'admin_orders' %}" class="h-10 px-3 flex items-center justify-center bg-surface-container-low hover:bg-surface-container text-on-surface-variant rounded-lg transition-colors font-label-sm text-label-sm">
+          Reset
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Master Orders Grid Table -->
+  <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-surface-container">
+    <div class="overflow-x-auto w-full">
+      <table class="w-full text-left border-collapse min-w-[1200px]">
+        <thead>
+          <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider h-10 select-none">
+            <th class="px-space-md py-space-xs font-semibold">Order ID &amp; Created</th>
+            <th class="px-space-md py-space-xs font-semibold">Customer &amp; Contact</th>
+            <th class="px-space-md py-space-xs font-semibold">Ordered Refrigerator</th>
+            <th class="px-space-md py-space-xs font-semibold text-right">Financials</th>
+            <th class="px-space-md py-space-xs font-semibold">Payment Details</th>
+            <th class="px-space-md py-space-xs font-semibold">Fulfillment Status</th>
+            <th class="px-space-md py-space-xs font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-on-surface font-body-md text-body-md" id="ordersTableBody">
+          {% for o in orders %}
+          <tr class="hover:bg-surface-container-low/60 transition-colors group">
+            
+            <!-- Col 1: Order ID -->
+            <td class="px-space-md py-space-md align-top">
+              <div class="flex flex-col">
+                <a class="font-data-mono text-data-mono font-bold text-secondary hover:underline flex items-center gap-1" 
+                   href="javascript:void(0)" 
+                   onclick="openOrderDrawer('{{ o.order_id }}', '{{ o.order_status|escapejs }}', '{{ o.full_name|escapejs }}', '{{ o.phone }}', '{{ o.email }}', '{{ o.address|escapejs }}, {{ o.city|escapejs }} - {{ o.pincode }}', '{{ o.total_amount|floatformat:0 }}', '{{ o.payment_method }}', '{{ o.payment_reference|default:o.payment.transaction_id }}')">
+                  #{{ o.order_id }}
+                  <span class="material-symbols-outlined text-sm">open_in_new</span>
+                </a>
+                <span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ o.created_at|date:"d M Y, h:i A" }}</span>
+                <span class="mt-1 inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold bg-secondary-fixed/30 px-1.5 py-0.5 rounded w-max">
+                  <span class="material-symbols-outlined text-xs">local_shipping</span> Heavy Cold Fleet
+                </span>
+              </div>
+            </td>
+
+            <!-- Col 2: Customer Contact -->
+            <td class="px-space-md py-space-md align-top">
+              <div class="flex flex-col">
+                <span class="font-label-md text-label-md font-semibold text-on-surface">{{ o.full_name }}</span>
+                <div class="mt-1 flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+                  <span class="material-symbols-outlined text-xs">call</span> {{ o.phone }}
+                </div>
+                <div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+                  <span class="material-symbols-outlined text-xs">location_on</span> {{ o.city }}, {{ o.pincode }}
+                </div>
+              </div>
+            </td>
+
+            <!-- Col 3: Refrigerator Items -->
+            <td class="px-space-md py-space-md align-top">
+              <div class="flex flex-col gap-2">
+                {% for item in o.items.all %}
+                <div class="flex items-start gap-space-sm">
+                  <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center shrink-0 overflow-hidden shadow-xs p-1">
+                    {% if item.product.image %}
+                      <img class="w-full h-full object-contain" src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                    {% else %}
+                      <span class="text-sm">❄️</span>
+                    {% endif %}
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-label-md text-label-md font-semibold text-on-surface leading-snug truncate max-w-[220px]">
+                      {{ item.quantity }}x {{ item.product.name }}
+                    </span>
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">{{ item.product.capacity_litres }}L &bull; {{ item.product.brand.name }}</span>
+                  </div>
+                </div>
+                {% empty %}
+                <span class="text-on-surface-variant text-sm">No items in order</span>
+                {% endfor %}
+              </div>
+            </td>
+
+            <!-- Col 4: Financials -->
+            <td class="px-space-md py-space-md align-top text-right">
+              <div class="flex flex-col items-end">
+                <span class="font-data-mono text-label-lg font-bold text-on-surface">₹{{ o.total_amount|floatformat:0 }}</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">Subtotal: ₹{{ o.subtotal|floatformat:0 }}</span>
+                <span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold">Delivery: FREE</span>
+              </div>
+            </td>
+
+            <!-- Col 5: Payment Details -->
+            <td class="px-space-md py-space-md align-top">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {% if o.payment_status == 'Completed' %}bg-tertiary-fixed text-on-tertiary-fixed{% else %}bg-surface-container-high text-on-surface-variant{% endif %} flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">check_circle</span> {{ o.payment_status }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold bg-surface-container text-on-surface">
+                    {{ o.payment_method }}
+                  </span>
+                </div>
+                {% if o.payment_reference %}
+                <span class="font-data-mono text-data-mono text-on-surface-variant mt-1 text-xs">Ref: {{ o.payment_reference|truncatechars:18 }}</span>
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- Col 6: Fulfillment Status (Inline Transition Select) -->
+            <td class="px-space-md py-space-md align-top">
+              <form method="post" action="{% url 'admin_update_order_status' %}" class="flex flex-col gap-1.5">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ o.order_id }}">
+                <select name="status" onchange="this.form.submit()" class="h-8 bg-surface-container-low font-label-md text-label-md text-on-surface rounded-md px-2 focus:outline-none cursor-pointer border border-surface-container">
+                  <option value="Order Placed" {% if o.order_status == 'Order Placed' %}selected{% endif %}>Order Placed</option>
+                  <option value="Confirmed" {% if o.order_status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                  <option value="Packed" {% if o.order_status == 'Packed' %}selected{% endif %}>Packed</option>
+                  <option value="Shipped" {% if o.order_status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                  <option value="Out for Delivery" {% if o.order_status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                  <option value="Delivered" {% if o.order_status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                  <option value="Cancelled" {% if o.order_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <span class="font-body-sm text-body-sm text-secondary font-medium flex items-center gap-1 text-xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Auto-sync status
+                </span>
+              </form>
+            </td>
+
+            <!-- Col 7: Actions -->
+            <td class="px-space-md py-space-md align-top text-right">
+              <div class="flex items-center justify-end gap-1">
+                <button class="p-1.5 hover:bg-surface-container rounded text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" 
+                        onclick="openOrderDrawer('{{ o.order_id }}', '{{ o.order_status|escapejs }}', '{{ o.full_name|escapejs }}', '{{ o.phone }}', '{{ o.email }}', '{{ o.address|escapejs }}, {{ o.city|escapejs }} - {{ o.pincode }}', '{{ o.total_amount|floatformat:0 }}', '{{ o.payment_method }}', '{{ o.payment_reference|default:o.payment.transaction_id }}')" 
+                        title="Inspection Drawer" 
+                        type="button">
+                  <span class="material-symbols-outlined text-label-lg">visibility</span>
+                </button>
+                <a href="/admin/core/order/{{ o.id }}/change/" class="p-1.5 hover:bg-surface-container rounded text-on-surface-variant hover:text-on-surface transition-colors" title="Django Admin Instance">
+                  <span class="material-symbols-outlined text-label-lg">edit</span>
+                </a>
+                <button class="p-1.5 hover:bg-rose-50 text-rose-600 rounded transition-colors cursor-pointer" 
+                        onclick="openDeleteOrderModal('{{ o.order_id }}', '{{ o.full_name|escapejs }}')" 
+                        title="Delete Order" 
+                        type="button">
+                  <span class="material-symbols-outlined text-label-lg">delete</span>
+                </button>
+              </div>
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="p-8 text-center text-on-surface-variant">
+              No orders found in current filter criteria.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table Footer -->
+    <div class="px-space-md py-space-sm bg-surface-container-low flex items-center justify-between">
+      <span class="text-xs text-on-surface-variant">
+        Showing <strong>{{ orders.count }}</strong> customer orders in fulfillment queue.
+      </span>
+      <span class="text-xs text-secondary font-mono">
+        FridgeSmart Cold-Chain Engine Active
+      </span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================== -->
+<!-- SLIDE-OVER INSPECTION DRAWER (Overlay)                         -->
+<!-- ============================================================== -->
+<div class="fixed inset-y-0 right-0 w-full max-w-xl bg-surface-container-lowest shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col" id="orderDrawer">
+  
+  <!-- Drawer Header -->
+  <div class="p-space-lg bg-primary-container text-on-primary flex items-center justify-between shrink-0">
+    <div class="flex flex-col">
+      <div class="flex items-center gap-2">
+        <span class="font-data-mono text-headline-sm font-bold tracking-tight" id="drawerOrderId">#FS-82D104A1</span>
+        <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold bg-secondary text-on-secondary" id="drawerStatusBadge">Shipped</span>
+      </div>
+      <span class="font-body-sm text-body-sm text-primary-fixed-dim mt-0.5">FridgeSmart Order Fulfillment Inspection</span>
+    </div>
+    <button class="p-2 text-primary-fixed-dim hover:text-on-primary hover:bg-on-primary-fixed/30 rounded-lg transition-colors" onclick="closeOrderDrawer()" type="button">
+      <span class="material-symbols-outlined text-headline-sm">close</span>
+    </button>
+  </div>
+
+  <!-- Drawer Body Scrollable -->
+  <div class="flex-1 overflow-y-auto p-space-lg space-y-space-lg">
+    
+    <!-- Customer Destination -->
+    <div class="flex flex-col gap-space-xs">
+      <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Delivery Destination</span>
+      <div class="bg-surface-container-low p-space-md rounded-xl space-y-space-sm border border-surface-container">
+        <div class="flex items-start justify-between">
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md font-bold text-on-surface" id="drawerCustomerName">Rahul Verma</span>
+            <span class="font-body-md text-body-md text-on-surface-variant mt-0.5" id="drawerAddress">Address details</span>
+            <div class="flex items-center gap-space-sm mt-2 text-on-surface font-data-mono text-data-mono text-xs">
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">call</span> <span id="drawerPhone">+91 ...</span></span>
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">mail</span> <span id="drawerEmail">customer@example.com</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cold-Chain Fulfillment Spine -->
+    <div class="flex flex-col gap-space-xs">
+      <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Logistics Status &amp; Telemetry</span>
+      <div class="bg-surface-container-low p-space-md rounded-xl space-y-space-sm border border-surface-container">
+        <div class="flex items-start gap-space-sm">
+          <span class="w-6 h-6 rounded-full bg-on-tertiary-container text-on-tertiary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-sm">check</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md text-on-surface font-semibold">Order Placed &amp; Inventory Allocated</span>
+            <span class="font-data-mono text-data-mono text-on-surface-variant text-xs">Warehouse QC Verified &bull; Refrigerator Inspected</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-space-sm">
+          <span class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 animate-pulse">
+            <span class="material-symbols-outlined text-sm">local_shipping</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-label-md text-label-md text-secondary font-semibold">Heavy Transport Dispatch</span>
+            <span class="font-data-mono text-data-mono text-on-surface-variant text-xs" id="drawerCarrierTracking">BlueDart Logistics Hub</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financials & Payment Audit -->
+    <div class="flex flex-col gap-space-xs">
+      <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Payment Audit Ledger</span>
+      <div class="bg-surface-container-low p-space-md rounded-xl space-y-2 font-data-mono text-data-mono text-xs border border-surface-container">
+        <div class="flex justify-between py-1 border-b border-surface-container">
+          <span class="text-on-surface-variant">Payment Method:</span>
+          <span class="font-semibold text-on-surface" id="drawerPayMethod">UPI</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-surface-container">
+          <span class="text-on-surface-variant">Transaction ID:</span>
+          <span class="font-bold text-secondary" id="drawerTxnId">TXN-FS-XXX</span>
+        </div>
+        <div class="flex justify-between py-1">
+          <span class="text-on-surface-variant">Total Amount:</span>
+          <span class="font-bold text-on-surface text-sm" id="drawerTotalAmount">₹38,990</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Drawer Footer Action Bar -->
+  <div class="p-space-md bg-surface-container-low flex items-center justify-between gap-space-sm shrink-0 border-t border-surface-container">
+    <button class="inline-flex items-center gap-1.5 px-space-md h-10 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg shadow-sm hover:bg-surface-container-high transition-colors" onclick="window.print()" type="button">
+      <span class="material-symbols-outlined text-label-lg">print</span> Print Invoice
+    </button>
+    <button class="inline-flex items-center gap-1.5 px-space-md h-10 bg-primary text-on-primary font-label-md text-label-md rounded-lg shadow-sm hover:opacity-90 transition-opacity" onclick="closeOrderDrawer()" type="button">
+      Close Inspector
+    </button>
+  </div>
+
+</div>
+
+<!-- Drawer Backdrop Overlay -->
+<div class="fixed inset-0 bg-primary-container/40 backdrop-blur-xs z-40 hidden transition-opacity" id="drawerBackdrop" onclick="closeOrderDrawer()"></div>
+
+<script>
+  function openOrderDrawer(orderId, status, customerName, phone, email, address, total, payMethod, txnId) {
+    const drawer = document.getElementById('orderDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+
+    document.getElementById('drawerOrderId').innerText = '#' + orderId;
+    document.getElementById('drawerStatusBadge').innerText = status;
+    document.getElementById('drawerCustomerName').innerText = customerName;
+    document.getElementById('drawerPhone').innerText = phone;
+    document.getElementById('drawerEmail').innerText = email || 'customer@example.com';
+    document.getElementById('drawerAddress').innerText = address;
+    document.getElementById('drawerTotalAmount').innerText = '₹' + total;
+    document.getElementById('drawerPayMethod').innerText = payMethod;
+    document.getElementById('drawerTxnId').innerText = txnId || 'TXN-FS-' + orderId;
+
+    drawer.classList.remove('translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+
+  function closeOrderDrawer() {
+    const drawer = document.getElementById('orderDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    drawer.classList.add('translate-x-full');
+    backdrop.classList.add('hidden');
+  }
+
+  function openDeleteOrderModal(orderId, customerName) {
+    document.getElementById('delete_order_id').value = orderId;
+    document.getElementById('delete_order_display').textContent = '#' + orderId + ' (' + customerName + ')';
+    const modal = document.getElementById('deleteOrderModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function closeDeleteOrderModal() {
+    const modal = document.getElementById('deleteOrderModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+</script>
+
+<!-- Delete Order Modal -->
+<div id="deleteOrderModal" style="display: none;" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+    <div class="p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-2xl">delete_forever</span>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Delete Customer Order</h3>
+      <p class="text-sm text-slate-600 mb-4">
+        Are you sure you want to permanently delete order <strong id="delete_order_display" class="text-slate-900"></strong>?
+      </p>
+      <p class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200 font-semibold mb-6">
+        Warning: This will permanently remove the order, payment records, and line items from the system ledger.
+      </p>
+
+      <form action="{% url 'admin_delete_order' %}" method="post" class="flex items-center justify-center gap-3">
+        {% csrf_token %}
+        <input type="hidden" name="order_id" id="delete_order_id">
+        <button type="button" onclick="closeDeleteOrderModal()" class="px-4 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+          No, Cancel
+        </button>
+        <button type="submit" class="px-5 h-9 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+          Yes, Delete Order
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

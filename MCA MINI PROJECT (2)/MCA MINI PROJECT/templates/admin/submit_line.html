@@ -1,0 +1,52 @@
+{% load i18n admin_urls %}
+<div class="submit-row flex items-center justify-between flex-wrap gap-3">
+  <div>
+    {% if opts.model_name == 'product' %}
+      <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors border border-slate-200">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Cancel &amp; Return to Products &amp; Inventory
+      </a>
+    {% elif opts.model_name == 'order' %}
+      <a href="{% url 'admin_orders' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors border border-slate-200">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Cancel &amp; Return to Orders Desk
+      </a>
+    {% elif opts.model_name == 'supportticket' %}
+      <a href="{% url 'admin_tickets' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors border border-slate-200">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Cancel &amp; Return to Support Desk
+      </a>
+    {% elif opts.model_name == 'warrantyrecord' or opts.model_name == 'warrantyservicerequest' %}
+      <a href="{% url 'admin_warranty' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors border border-slate-200">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Cancel &amp; Return to Warranty Desk
+      </a>
+    {% else %}
+      <a href="{% url 'admin_classic_models' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors border border-slate-200">
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Cancel
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="flex items-center gap-2 flex-wrap">
+    {% if show_delete_link and original %}
+      {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+      <a href="{% add_preserved_filters delete_url %}" class="deletelink inline-flex items-center px-3.5 py-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold transition-colors border border-rose-200">
+        {% translate "Delete" %}
+      </a>
+    {% endif %}
+
+    {% if show_save_and_add_another %}
+      <input type="submit" value="{% translate 'Save and add another' %}" name="_addanother" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition-colors border border-slate-300">
+    {% endif %}
+
+    {% if show_save_and_continue %}
+      <input type="submit" value="{% if can_change %}{% translate 'Save and continue editing' %}{% else %}{% translate 'Save and view' %}{% endif %}" name="_continue" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition-colors border border-slate-300">
+    {% endif %}
+
+    {% if show_save %}
+      <input type="submit" value="{% if opts.model_name == 'product' %}Save &amp; Return to Products &amp; Inventory{% elif opts.model_name == 'order' %}Save &amp; Return to Orders{% elif opts.model_name == 'supportticket' %}Save &amp; Return to Support Desk{% elif opts.model_name == 'warrantyrecord' or opts.model_name == 'warrantyservicerequest' %}Save &amp; Return to Warranty Desk{% else %}Save Changes{% endif %}" class="default px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer shadow-sm transition-colors border-none" name="_save">
+    {% endif %}
+  </div>
+</div>

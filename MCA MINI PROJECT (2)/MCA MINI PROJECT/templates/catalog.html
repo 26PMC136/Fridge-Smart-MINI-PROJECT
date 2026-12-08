@@ -1,0 +1,670 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Refrigerators — Smart Cooling & Energy Savings | FridgeSmart{% endblock %}
+
+{% block content %}
+<!-- LG HERO & CATEGORY NAVIGATION -->
+<section class="lg-plp-header">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="lg-breadcrumb" aria-label="breadcrumb">
+            <a href="{% url 'core:home' %}">Home</a>
+            <span class="bc-sep">/</span>
+            <a href="{% url 'core:catalog' %}">Refrigerators</a>
+            {% if selected_category %}
+                <span class="bc-sep">/</span>
+                <span class="bc-current">
+                    {% for c in categories %}{% if selected_category == c.id|stringformat:"s" or selected_category == c.name %}{{ c.name }}{% endif %}{% endfor %}
+                </span>
+            {% else %}
+                <span class="bc-sep">/</span>
+                <span class="bc-current">All Refrigerators</span>
+            {% endif %}
+        </nav>
+
+        <!-- Main Title & Tagline -->
+        <div class="lg-header-content">
+            <div class="lg-header-text">
+                <h1 class="lg-plp-title">Refrigerators</h1>
+                <p class="lg-plp-subtitle">Explore Refrigerators engineered with Smart Inverter Compressors, Door Cooling+™, and optimal BEE star energy ratings.</p>
+            </div>
+            <div class="lg-header-badge">
+                <span class="lg-official-tag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    10-Year Compressor Warranty Verified
+                </span>
+            </div>
+        </div>
+
+        <!-- LG Signature Category Tabs Carousel / Ribbon -->
+        <div class="lg-category-tabs-wrapper">
+            <div class="lg-category-tabs">
+                <a href="{% url 'core:catalog' %}{% if ec_price %}?ec_price={{ ec_price }}{% elif price_range %}?price_range={{ price_range }}{% endif %}" 
+                   class="lg-cat-tab {% if not selected_category %}active{% endif %}">
+                    <span class="tab-icon">❄️</span>
+                    <span class="tab-label">All Refrigerators</span>
+                    <span class="tab-count">{{ total_in_database|default:20 }}</span>
+                </a>
+
+                {% for c in categories %}
+                <a href="{% url 'core:catalog' %}?category={{ c.id }}{% if ec_price %}&ec_price={{ ec_price }}{% elif price_range %}&price_range={{ price_range }}{% endif %}" 
+                   class="lg-cat-tab {% if selected_category == c.id|stringformat:"s" or selected_category == c.name %}active{% endif %}">
+                    <span class="tab-icon">
+                        {% if 'Single' in c.name %}🚪
+                        {% elif 'Double' in c.name %}🧊
+                        {% elif 'Side' in c.name %}🚪🚪
+                        {% elif 'French' in c.name %}✨
+                        {% else %}📦{% endif %}
+                    </span>
+                    <span class="tab-label">{{ c.name }}</span>
+                    {% if c.prod_count is not None %}
+                        <span class="tab-count">{{ c.prod_count }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CATALOG WORKSPACE -->
+<div class="container lg-catalog-container">
+    <div class="lg-catalog-layout">
+
+        <!-- ============================================================ -->
+        <!-- LG COLLAPSIBLE FACETED SIDEBAR -->
+        <!-- ============================================================ -->
+        <aside class="lg-sidebar" id="catalogSidebar">
+            <div class="lg-sidebar-header">
+                <div class="sidebar-title-group">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <h3>Filter By</h3>
+                </div>
+                <a href="{% url 'core:catalog' %}" class="lg-reset-btn">Reset All</a>
+            </div>
+
+            <form method="get" action="{% url 'core:catalog' %}#catalogResults" id="catalogFilterForm">
+                {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                <input type="hidden" name="sort" id="hiddenSortInput" value="{{ sort }}">
+
+                <!-- Accordion: Price (Supports LG ec_price & presets) -->
+                <div class="lg-accordion-group open">
+                    <button type="button" class="lg-accordion-trigger" onclick="toggleAccordion(this)">
+                        <span>Price Range (₹)</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="lg-accordion-content">
+                        <div class="lg-filter-radios">
+                            <label class="lg-radio-label">
+                                <input type="radio" name="ec_price" value="" {% if not ec_price and not price_range %}checked{% endif %} onchange="clearPriceRange(); this.form.submit();">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">All Prices</span>
+                            </label>
+                            
+                            <!-- Official LG Segment: 0-60,000 (Matches User Link) -->
+                            <label class="lg-radio-label highlight-segment">
+                                <input type="radio" name="ec_price" value="0-60000" {% if ec_price == '0-60000' %}checked{% endif %} onchange="clearPriceRange(); this.form.submit();">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">
+                                    <strong>₹0 – ₹60,000</strong>
+                                    <span class="segment-tag">Popular LG Segment</span>
+                                </span>
+                            </label>
+
+                            <label class="lg-radio-label">
+                                <input type="radio" name="ec_price" value="0-20000" {% if ec_price == '0-20000' or price_range == 'under_20k' %}checked{% endif %} onchange="clearPriceRange(); this.form.submit();">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">Under ₹20,000</span>
+                            </label>
+
+                            <label class="lg-radio-label">
+                                <input type="radio" name="ec_price" value="20000-35000" {% if ec_price == '20000-35000' or price_range == '20k_35k' %}checked{% endif %} onchange="clearPriceRange(); this.form.submit();">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">₹20,000 – ₹35,000</span>
+                            </label>
+
+                            <label class="lg-radio-label">
+                                <input type="radio" name="ec_price" value="35000-60000" {% if ec_price == '35000-60000' or price_range == '35k_60k' %}checked{% endif %} onchange="clearPriceRange(); this.form.submit();">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">₹35,000 – ₹60,000</span>
+                            </label>
+
+                            <label class="lg-radio-label">
+                                <input type="radio" name="ec_price" value="60000-200000" {% if ec_price == '60000-200000' or price_range == 'above_60k' %}checked{% endif %} onchange="clearPriceRange(); this.form.submit();">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">Above ₹60,000</span>
+                            </label>
+                        </div>
+
+                        <!-- Custom Min-Max Price Box -->
+                        <div class="lg-custom-price-box">
+                            <span class="custom-price-title">Custom Range (₹):</span>
+                            <div class="custom-price-inputs">
+                                <input type="number" id="customMinPrice" placeholder="Min" min="0" class="price-input" 
+                                       value="{{ custom_price_min }}">
+                                <span class="price-dash">–</span>
+                                <input type="number" id="customMaxPrice" placeholder="Max" min="0" class="price-input" 
+                                       value="{{ custom_price_max }}">
+                                <button type="button" class="btn-price-apply" onclick="applyCustomPrice()">Go</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion: Brand Filter -->
+                <div class="lg-accordion-group open">
+                    <button type="button" class="lg-accordion-trigger" onclick="toggleAccordion(this)">
+                        <span>Brand</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="lg-accordion-content">
+                        <div class="lg-filter-radios">
+                            <label class="lg-radio-label">
+                                <input type="radio" name="brand" value="" {% if not selected_brand %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">All Brands</span>
+                            </label>
+                            {% for b in brands %}
+                            <label class="lg-radio-label {% if b.name == 'LG' %}brand-lg-label{% endif %}">
+                                <input type="radio" name="brand" value="{{ b.id }}" {% if selected_brand == b.id|stringformat:"s" or selected_brand == b.name %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">
+                                    {{ b.name }}
+                                    {% if b.name == 'LG' %}<span class="lg-brand-badge">Official</span>{% endif %}
+                                </span>
+                                {% if b.prod_count is not None %}
+                                    <span class="count-pill">{{ b.prod_count }}</span>
+                                {% endif %}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion: Refrigerator Type / Door Style -->
+                <div class="lg-accordion-group open">
+                    <button type="button" class="lg-accordion-trigger" onclick="toggleAccordion(this)">
+                        <span>Door Configuration</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="lg-accordion-content">
+                        <div class="lg-filter-radios">
+                            <label class="lg-radio-label">
+                                <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">All Configurations</span>
+                            </label>
+                            {% for c in categories %}
+                            <label class="lg-radio-label">
+                                <input type="radio" name="category" value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" or selected_category == c.name %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">{{ c.name }}</span>
+                                {% if c.prod_count is not None %}
+                                    <span class="count-pill">{{ c.prod_count }}</span>
+                                {% endif %}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion: Capacity (Litres) -->
+                <div class="lg-accordion-group open">
+                    <button type="button" class="lg-accordion-trigger" onclick="toggleAccordion(this)">
+                        <span>Capacity (Litres)</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="lg-accordion-content">
+                        <div class="lg-filter-radios">
+                            <label class="lg-radio-label">
+                                <input type="radio" name="capacity" value="" {% if not cap_range %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">All Capacities</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="capacity" value="under_200" {% if cap_range == 'under_200' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">Under 200 L</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="capacity" value="200_300" {% if cap_range == '200_300' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">200 L – 300 L</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="capacity" value="300_450" {% if cap_range == '300_450' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">300 L – 450 L</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="capacity" value="above_450" {% if cap_range == 'above_450' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">Above 450 L</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion: BEE Star Rating -->
+                <div class="lg-accordion-group open">
+                    <button type="button" class="lg-accordion-trigger" onclick="toggleAccordion(this)">
+                        <span>BEE Star Energy Rating</span>
+                        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="lg-accordion-content">
+                        <div class="lg-filter-radios">
+                            <label class="lg-radio-label">
+                                <input type="radio" name="stars" value="" {% if not selected_rating %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text">Any Rating</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="stars" value="5" {% if selected_rating == '5' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text"><span class="stars-gold">★★★★★</span> 5 Star (Max Savings)</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="stars" value="4" {% if selected_rating == '4' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text"><span class="stars-gold">★★★★☆</span> 4 Star</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="stars" value="3" {% if selected_rating == '3' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text"><span class="stars-gold">★★★☆☆</span> 3 Star</span>
+                            </label>
+                            <label class="lg-radio-label">
+                                <input type="radio" name="stars" value="2" {% if selected_rating == '2' %}checked{% endif %} onchange="this.form.submit()">
+                                <span class="radio-custom"></span>
+                                <span class="label-text"><span class="stars-gold">★★☆☆☆</span> 2 Star</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </aside>
+
+        <!-- ============================================================ -->
+        <!-- MAIN PRODUCTS AREA -->
+        <!-- ============================================================ -->
+        <main class="lg-main-content" id="catalogResults">
+
+            <!-- LG TOOLBAR & ACTIVE FILTERS RIBBON -->
+            <div class="lg-plp-toolbar">
+                <div class="lg-toolbar-top">
+                    <div class="lg-results-count">
+                        <span class="count-num">{{ total_count }}</span>
+                        <span class="count-text">Refrigerators Found</span>
+                        {% if q %}<span class="search-term-tag">for "{{ q }}"</span>{% endif %}
+                    </div>
+
+                    <div class="lg-toolbar-controls">
+                        <div class="lg-sort-group">
+                            <label for="sortDropdown">Sort By:</label>
+                            <select id="sortDropdown" class="lg-select" onchange="document.getElementById('hiddenSortInput').value = this.value; document.getElementById('catalogFilterForm').submit();">
+                                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Deals / Featured</option>
+                                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="capacity_desc" {% if sort == 'capacity_desc' %}selected{% endif %}>Capacity: Largest First</option>
+                                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest Additions</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LG Active Filter Chips Strip -->
+                {% if active_filters %}
+                <div class="lg-active-chips-strip">
+                    <span class="active-label">Active Filters:</span>
+                    <div class="chips-container">
+                        {% for af in active_filters %}
+                        <div class="lg-filter-chip">
+                            <span>{{ af.label }}</span>
+                            <button type="button" class="chip-remove" onclick="removeFilter('{{ af.key }}')" title="Remove Filter">&times;</button>
+                        </div>
+                        {% endfor %}
+                        <a href="{% url 'core:catalog' %}" class="lg-clear-all-link">Clear All</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- LG PRODUCTS GRID -->
+            <!-- ============================================================ -->
+            {% if products %}
+            <div class="lg-products-grid" id="lgProductsGrid">
+                {% for p in products %}
+                <article class="lg-card" data-product-id="{{ p.id }}">
+                    <!-- Card Top Strip: Badges & Wishlist -->
+                    <div class="lg-card-header">
+                        <div class="lg-badge-stack">
+                            {% if p.discount > 0 %}
+                                <span class="lg-badge-crimson">{{ p.discount }}% OFF</span>
+                            {% endif %}
+                            {% if p.is_new_arrival %}
+                                <span class="lg-badge-new">NEW 2026</span>
+                            {% elif p.discount >= 20 %}
+                                <span class="lg-badge-bestseller">BESTSELLER</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Wishlist Heart Toggle Button -->
+                        <form action="{% url 'core:toggle_wishlist' p.id %}" method="post" class="lg-wishlist-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="lg-btn-wishlist {% if p.is_wishlisted %}active{% endif %}" title="{% if p.is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}" aria-label="{% if p.is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if p.is_wishlisted %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Product Image Area with Hover Zoom -->
+                    <a href="{% url 'core:product_detail' p.id %}" class="lg-card-image-box">
+                        {% if p.image %}
+                            <img src="{{ p.image.url }}" alt="{{ p.name }}" class="lg-product-img" loading="lazy" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                        {% else %}
+                            <img src="{% static 'images/placeholder_refrigerator.jpg' %}" alt="{{ p.name }}" class="lg-product-img" loading="lazy">
+                        {% endif %}
+
+                        <!-- Star Rating Overlay Pill -->
+                        <div class="lg-rating-overlay" title="{{ p.energy_rating }} Star BEE Energy Rating">
+                            <span class="stars-icon">★</span>
+                            <span class="rating-val">{{ p.energy_rating }} Star BEE</span>
+                        </div>
+                    </a>
+
+                    <!-- Card Body Details -->
+                    <div class="lg-card-body">
+                        <!-- Model Number & Color Finish Row -->
+                        <div class="lg-meta-row">
+                            <span class="lg-model-code" title="Click to copy model code" onclick="copyModelCode('{{ p.model_number }}', this)">
+                                <span>{{ p.model_number }}</span>
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            </span>
+                            <span class="lg-color-indicator">
+                                <span class="color-dot" style="background-color: {% if 'Black' in p.color %}#18181b{% elif 'Steel' in p.color %}#94a3b8{% elif 'Red' in p.color or 'Scarlet' in p.color %}#991b1b{% else %}#64748b{% endif %};"></span>
+                                {{ p.color|default:"Shiny Steel" }}
+                            </span>
+                        </div>
+
+                        <!-- Product Title -->
+                        <h2 class="lg-card-title">
+                            <a href="{% url 'core:product_detail' p.id %}">{{ p.name }}</a>
+                        </h2>
+
+                        <!-- LG Signature Key Specs Bullets -->
+                        <ul class="lg-card-specs-list">
+                            <li>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a50034" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span><strong>{{ p.capacity_litres }} L</strong> Storage Capacity</span>
+                            </li>
+                            <li>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a50034" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>{{ p.cooling_technology|default:"Multi Air Flow Cooling System" }}</span>
+                            </li>
+                            <li>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a50034" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>{{ p.compressor_warranty }}</span>
+                            </li>
+                            <li>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a50034" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>{{ p.get_number_of_doors_display }}</span>
+                            </li>
+                        </ul>
+
+                        <!-- LG India Pricing Stack -->
+                        <div class="lg-pricing-stack">
+                            <div class="lg-price-main-row">
+                                <span class="lg-selling-price">₹{{ p.price|floatformat:0 }}</span>
+                                {% if p.original_price and p.original_price > p.price %}
+                                    <span class="lg-mrp-price">MRP ₹{{ p.original_price|floatformat:0 }}</span>
+                                    <span class="lg-price-save">Save ₹{{ p.original_price|floatformat:0 }}</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- LG Signature No Cost EMI Tag -->
+                            <div class="lg-emi-banner">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                <span>No Cost EMI from <strong>₹{{ p.emi_amount|default:"2,499" }}/mo*</strong></span>
+                            </div>
+
+                            <!-- Bank Cashback Tag -->
+                            <div class="lg-bank-tag">
+                                <span>💳 Extra ₹2,500 Cashback on Bank Cards</span>
+                            </div>
+                        </div>
+
+                        <!-- LG Card Action Buttons & Compare Checkbox -->
+                        <div class="lg-card-actions">
+                            <form action="{% url 'core:add_to_cart' p.id %}" method="post" class="lg-cart-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="lg-btn-cart" {% if p.stock_quantity == 0 %}disabled{% endif %}>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                                    <span>{% if p.stock_quantity == 0 %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+                                </button>
+                            </form>
+
+                            <a href="{% url 'core:product_detail' p.id %}" class="lg-btn-specs" title="View Specifications">
+                                <span>Specs</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </a>
+                        </div>
+
+                        <!-- Compare Checkbox Strip -->
+                        <div class="lg-compare-checkbox-row">
+                            <label class="lg-compare-label">
+                                <input type="checkbox" class="lg-compare-check" 
+                                       data-id="{{ p.id }}" 
+                                       data-name="{{ p.name }}" 
+                                       data-price="₹{{ p.price|floatformat:0 }}" 
+                                       data-model="{{ p.model_number }}" 
+                                       data-img="{% if p.image %}{{ p.image.url }}{% else %}{% static 'images/placeholder_refrigerator.jpg' %}{% endif %}"
+                                       onchange="handleCompareToggle(this)">
+                                <span>Add to Compare</span>
+                            </label>
+                            <span class="stock-indicator {% if p.stock_quantity == 0 %}out{% elif p.stock_quantity <= 5 %}low{% else %}in{% endif %}">
+                                {{ p.stock_status }}
+                            </span>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- EMPTY STATE -->
+            <div class="lg-empty-state">
+                <div class="empty-icon-box">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#a50034" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </div>
+                <h3>No Refrigerators Found Matching Your Criteria</h3>
+                <p>We couldn't find any refrigerator matching the selected price or specifications. Try clearing some filters or exploring all available models.</p>
+                <div class="empty-actions">
+                    <a href="{% url 'core:catalog' %}" class="btn-lg-primary">View All Refrigerators</a>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- LG FLOATING COMPARISON BAR (SLIDES UP ON SELECTION) -->
+<!-- ============================================================ -->
+<div class="lg-compare-drawer" id="lgCompareDrawer">
+    <div class="container compare-drawer-content">
+        <div class="drawer-left">
+            <span class="compare-counter"><span id="compareCount">0</span> / 4</span>
+            <span class="compare-heading">Refrigerators Selected for Comparison</span>
+        </div>
+        <div class="drawer-items" id="compareItemsList">
+            <!-- Dynamically populated via JS -->
+        </div>
+        <div class="drawer-actions">
+            <button type="button" class="btn-compare-now" onclick="launchCompareModal()">Compare Now</button>
+            <button type="button" class="btn-compare-clear" onclick="clearAllCompare()">Clear All</button>
+        </div>
+    </div>
+</div>
+
+<!-- COMPARISON MODAL -->
+<div class="lg-modal-overlay" id="compareModal" onclick="closeCompareModal(event)">
+    <div class="lg-modal-box">
+        <div class="lg-modal-header">
+            <h3>Side-by-Side Refrigerator Comparison</h3>
+            <button type="button" class="lg-modal-close" onclick="closeCompareModalDirect()">&times;</button>
+        </div>
+        <div class="lg-modal-body" id="compareModalBody">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT LOGIC FOR ACCORDIONS, FILTERS, AND COMPARE -->
+<script>
+    function toggleAccordion(btn) {
+        const group = btn.closest('.lg-accordion-group');
+        group.classList.toggle('open');
+    }
+
+    function clearPriceRange() {
+        const pr = document.querySelector('input[name="price_range"]');
+        if (pr) pr.value = '';
+    }
+
+    function applyCustomPrice() {
+        const minVal = document.getElementById('customMinPrice').value.trim();
+        const maxVal = document.getElementById('customMaxPrice').value.trim();
+        if (!minVal && !maxVal) return;
+
+        const form = document.getElementById('catalogFilterForm');
+        // Remove existing ec_price inputs from form to avoid conflicts
+        const existingRadios = form.querySelectorAll('input[name="ec_price"]');
+        existingRadios.forEach(r => r.disabled = true);
+
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ec_price';
+        input.value = `${minVal || '0'}-${maxVal || '200000'}`;
+        form.appendChild(input);
+        form.submit();
+    }
+
+    function removeFilter(key) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete(key);
+        if (key === 'ec_price') {
+            url.searchParams.delete('price_range');
+        }
+        window.location.href = url.toString();
+    }
+
+    function copyModelCode(code, el) {
+        navigator.clipboard.writeText(code).then(() => {
+            const originalHTML = el.innerHTML;
+            el.innerHTML = '<span>Copied!</span>';
+            setTimeout(() => {
+                el.innerHTML = originalHTML;
+            }, 1600);
+        });
+    }
+
+    // COMPARE FUNCTIONALITY
+    let compareList = [];
+
+    function handleCompareToggle(checkbox) {
+        const id = checkbox.getAttribute('data-id');
+        const name = checkbox.getAttribute('data-name');
+        const price = checkbox.getAttribute('data-price');
+        const model = checkbox.getAttribute('data-model');
+        const img = checkbox.getAttribute('data-img');
+
+        if (checkbox.checked) {
+            if (compareList.length >= 4) {
+                alert('You can compare up to 4 refrigerators at a time.');
+                checkbox.checked = false;
+                return;
+            }
+            compareList.push({ id, name, price, model, img });
+        } else {
+            compareList = compareList.filter(item => item.id !== id);
+        }
+        updateCompareDrawer();
+    }
+
+    function updateCompareDrawer() {
+        const drawer = document.getElementById('lgCompareDrawer');
+        const countSpan = document.getElementById('compareCount');
+        const listDiv = document.getElementById('compareItemsList');
+
+        countSpan.textContent = compareList.length;
+
+        if (compareList.length > 0) {
+            drawer.classList.add('visible');
+            listDiv.innerHTML = compareList.map(item => `
+                <div class="compare-item-chip">
+                    <img src="${item.img}" alt="${item.model}" class="chip-img">
+                    <div class="chip-text">
+                        <span class="chip-model">${item.model}</span>
+                        <span class="chip-price">${item.price}</span>
+                    </div>
+                    <button type="button" class="chip-remove" onclick="removeCompareItem('${item.id}')">&times;</button>
+                </div>
+            `).join('');
+        } else {
+            drawer.classList.remove('visible');
+            listDiv.innerHTML = '';
+        }
+    }
+
+    function removeCompareItem(id) {
+        compareList = compareList.filter(item => item.id !== id);
+        // Uncheck the checkbox in the grid
+        const cb = document.querySelector(`.lg-compare-check[data-id="${id}"]`);
+        if (cb) cb.checked = false;
+        updateCompareDrawer();
+    }
+
+    function clearAllCompare() {
+        compareList = [];
+        document.querySelectorAll('.lg-compare-check').forEach(cb => cb.checked = false);
+        updateCompareDrawer();
+    }
+
+    function launchCompareModal() {
+        if (compareList.length < 2) {
+            alert('Please select at least 2 refrigerators to compare.');
+            return;
+        }
+        const modal = document.getElementById('compareModal');
+        const body = document.getElementById('compareModalBody');
+        
+        let colsHtml = compareList.map(item => `
+            <div class="compare-modal-col">
+                <img src="${item.img}" alt="${item.name}" class="modal-product-img">
+                <div class="modal-model-badge">${item.model}</div>
+                <h4 class="modal-product-title">${item.name}</h4>
+                <div class="modal-price">${item.price}</div>
+                <a href="/refrigerators/${item.id}/" class="modal-btn-view">View Details</a>
+            </div>
+        `).join('');
+
+        body.innerHTML = `<div class="compare-grid-cols">${colsHtml}</div>`;
+        modal.classList.add('open');
+    }
+
+    function closeCompareModalDirect() {
+        document.getElementById('compareModal').classList.remove('open');
+    }
+
+    function closeCompareModal(e) {
+        if (e.target.id === 'compareModal') {
+            closeCompareModalDirect();
+        }
+    }
+</script>
+{% endblock %}

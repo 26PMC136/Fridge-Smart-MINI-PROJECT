@@ -1,0 +1,935 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.brand.name }} {{ product.name }} — FridgeSmart{% endblock %}
+
+{% block content %}
+<!-- BREADCRUMBS -->
+<section class="page-header pdp-breadcrumb-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Home</a> &gt; 
+            <a href="{% url 'core:catalog' %}">Refrigerators</a> &gt; 
+            <a href="{% url 'core:catalog' %}?brand={{ product.brand.id }}">{{ product.brand.name }}</a> &gt;
+            <span class="active-crumb">{{ product.name|truncatechars:48 }}</span>
+        </div>
+    </div>
+</section>
+
+<div class="container product-detail-wrapper">
+    <!-- MAIN PRODUCT TOP HERO: GALLERY (LEFT) + BUY/SPEC PANE (RIGHT) -->
+    <div class="pdp-layout-grid">
+
+        <!-- ============================================================== -->
+        <!-- LEFT COLUMN: LARGE PRODUCT IMAGE GALLERY                       -->
+        <!-- ============================================================== -->
+        <div class="pdp-gallery-column">
+            <div class="pdp-gallery-card" id="pdpGalleryCard">
+                
+                <!-- Main Large Image Frame with Zoom -->
+                <div class="pdp-main-frame" id="galleryFrame" title="Hover to inspect details">
+                    
+                    <!-- Top Overlay Badges: New Arrival / Discount -->
+                    <div class="pdp-frame-badges-left">
+                        {% if product.is_new_arrival %}
+                            <span class="pdp-badge-new">NEW ARRIVAL</span>
+                        {% endif %}
+                        {% if product.discount > 0 %}
+                            <span class="pdp-badge-discount">{{ product.discount }}% OFF</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Top Action Icons: Wishlist & Share -->
+                    <div class="pdp-frame-actions-right">
+                        <!-- Wishlist Button -->
+                        <form action="{% url 'core:toggle_wishlist' product.id %}" method="post" class="wishlist-form-inline" id="wishlistForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" 
+                                    class="pdp-icon-btn wishlist-btn {% if is_wishlisted %}active{% endif %}" 
+                                    id="pdpWishlistBtn" 
+                                    title="{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
+                                    aria-label="Wishlist">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if is_wishlisted %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                        </form>
+
+                        <!-- Share Button -->
+                        <button type="button" 
+                                class="pdp-icon-btn share-btn" 
+                                id="pdpShareBtn" 
+                                title="Share product link"
+                                aria-label="Share">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Main Image with Zoom Container -->
+                    <div class="pdp-zoom-viewport" id="galleryZoomContainer">
+                        <img id="mainGalleryImg" 
+                             src="{{ gallery_views.0.url }}" 
+                             alt="{{ product.name }} - {{ gallery_views.0.label }}" 
+                             class="pdp-hero-image"
+                             onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                    </div>
+                    <div class="pdp-zoom-lens" id="galleryZoomLens" aria-hidden="true"></div>
+                    <div class="pdp-zoom-result" id="galleryZoomResult" aria-hidden="true"></div>
+
+                    <!-- Previous & Next Navigation Arrows -->
+                    <button type="button" class="pdp-nav-arrow arrow-prev" id="galleryPrevBtn" aria-label="Previous image">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <button type="button" class="pdp-nav-arrow arrow-next" id="galleryNextBtn" aria-label="Next image">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+
+                    <!-- Bottom Bar: View Name + Counter -->
+                    <div class="pdp-frame-bottom-bar">
+                        <span class="pdp-view-title-tag" id="galleryViewBadge">{{ gallery_views.0.label }}</span>
+                        <span class="pdp-counter-tag" id="galleryCounterBadge">1 / {{ gallery_views|length }}</span>
+                    </div>
+
+                    <!-- Zoom Hover Hint -->
+                    <div class="pdp-zoom-indicator">
+                        <span>🔍</span> Hover to zoom
+                    </div>
+                </div>
+
+                <!-- Carousel Dot Indicators -->
+                {% if total_photos_count %}
+                <div class="pdp-carousel-dots" id="galleryDotsContainer">
+                    {% for item in gallery_views %}
+                    <button type="button" 
+                            class="carousel-dot {% if forloop.first %}active{% endif %}" 
+                            data-index="{{ forloop.counter0 }}" 
+                            aria-label="View {{ item.title }}"></button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Description Strip for current view -->
+                <div class="pdp-view-caption" id="galleryDescBox">
+                    {{ gallery_views.0.desc }}
+                </div>
+
+                <!-- Up to four product photo thumbnails -->
+                {% if total_photos_count %}
+                <div class="pdp-thumbnails-strip" id="galleryThumbnailsStrip">
+                    {% for item in gallery_views %}
+                    <div class="pdp-thumb-card {% if forloop.first %}active{% endif %}" 
+                         data-index="{{ forloop.counter0 }}"
+                         data-label="{{ item.label }}"
+                         data-url="{{ item.url }}"
+                         data-desc="{{ item.desc }}"
+                         data-counter="{{ item.index }} / {{ gallery_views|length }}"
+                         role="button"
+                         tabindex="0"
+                         aria-label="{{ item.label }}">
+                        <div class="thumb-media-box">
+                            <img src="{{ item.url }}" alt="{{ item.title }}" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                        </div>
+                        <span class="thumb-caption-text">{{ item.title }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="pdp-view-caption">Product photos are not available yet.</p>
+                {% endif %}
+
+                <!-- Dual Purchase Action Buttons below gallery (Standard E-Commerce UX) -->
+                <div class="pdp-gallery-purchase-actions">
+                    {% if product.stock_quantity > 0 %}
+                    <form action="{% url 'core:add_to_cart' product.id %}" method="post" class="pdp-action-form-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" id="pdp-gallery-qty" value="1">
+                        <div class="pdp-cta-button-group">
+                            <button type="submit" name="action" value="add_to_cart" class="btn btn-pdp-cart" id="btnGalleryAddToCart">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                                <span>Add to Cart</span>
+                            </button>
+                            <button type="submit" name="action" value="buy_now" class="btn btn-pdp-buynow" id="btnGalleryBuyNow">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                </svg>
+                                <span>Buy Now</span>
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="pdp-out-of-stock-pill">
+                        <span>⚠️ Currently Out of Stock</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- RIGHT COLUMN: PRODUCT DETAILS, PRICING, OFFERS, SPECS & BUY    -->
+        <!-- ============================================================== -->
+        <div class="pdp-info-column">
+            
+            <!-- Brand & Model Header -->
+            <div class="pdp-brand-row">
+                <span class="pdp-brand-badge">{{ product.brand.name }}</span>
+                <span class="pdp-model-code">Model: <strong>{{ product.model_number }}</strong></span>
+                <span class="pdp-category-tag">{{ product.category.name }}</span>
+            </div>
+
+            <!-- Complete Product Title -->
+            <h1 class="pdp-product-title">{{ product.brand.name }} {{ product.name }}</h1>
+
+            <!-- Ratings & Reviews Row -->
+            <div class="pdp-ratings-row">
+                <div class="pdp-rating-pill">
+                    <span>{{ product.rating_score }}</span>
+                    <span class="star-icon">★</span>
+                </div>
+                <span class="pdp-rating-counts">{{ product.ratings_count|default:"1,280" }} Ratings &amp; {{ product.reviews_count|default:"186" }} Reviews</span>
+                <span class="pdp-verified-tag">✓ Verified Refrigerator</span>
+            </div>
+
+            <!-- Pricing Section -->
+            <div class="pdp-pricing-card">
+                <span class="pdp-special-price-label">Special Price</span>
+                <div class="pdp-price-display">
+                    <span class="pdp-selling-price">₹{{ product.price|floatformat:0 }}</span>
+                    {% if product.original_price and product.original_price > product.price %}
+                        <span class="pdp-mrp-price"><del>₹{{ product.original_price|floatformat:0 }}</del></span>
+                        <span class="pdp-discount-tag">{{ product.discount }}% off</span>
+                    {% endif %}
+                </div>
+                
+                <!-- EMI & Payment Option Note -->
+                <div class="pdp-emi-notice">
+                    <span class="emi-icon">💳</span>
+                    <span>No Cost EMI from <strong>₹{{ product.emi_amount }}/month</strong>. Standard demo payment methods available.</span>
+                </div>
+
+                <!-- Stock Availability Badge -->
+                <div class="pdp-stock-status-row">
+                    Availability: 
+                    <strong class="{% if product.stock_quantity == 0 %}stock-out{% elif product.stock_quantity <= 5 %}stock-low{% else %}stock-in{% endif %}">
+                        {{ product.stock_status }} ({{ product.stock_quantity }} units in stock)
+                    </strong>
+                </div>
+            </div>
+
+            <!-- Available Offers Box -->
+            <div class="pdp-offers-card">
+                <h3 class="pdp-offers-title">
+                    <span class="offer-badge-icon">🏷️</span> Available Offers
+                </h3>
+                <ul class="pdp-offers-list">
+                    <li>
+                        <strong>Bank Offer:</strong> 10% Instant Discount on HDFC &amp; ICICI Bank Credit Cards, up to ₹1,500 on orders above ₹20,000.
+                    </li>
+                    <li>
+                        <strong>Special Price:</strong> Get extra flat discount already included in the active selling price.
+                    </li>
+                    <li>
+                        <strong>No Cost EMI:</strong> Avail zero interest demo EMI options on major bank credit cards.
+                    </li>
+                    <li>
+                        <strong>FridgeSmart Protection:</strong> {{ product.product_warranty }} comprehensive + {{ product.compressor_warranty }}.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Delivery & Pincode Checker Section -->
+            <div class="pdp-delivery-card">
+                <div class="pdp-delivery-header">
+                    <span class="pin-icon">📍</span>
+                    <span class="delivery-title">Delivery Options &amp; Serviceability</span>
+                </div>
+                <div class="pdp-pincode-form">
+                    <input type="text" id="pdpPincodeInput" placeholder="Enter 6-digit Pincode" maxlength="6" value="560001" class="pdp-pincode-field">
+                    <button type="button" id="pdpPincodeCheckBtn" class="btn btn-pdp-check">Check</button>
+                </div>
+                <div class="pdp-delivery-results" id="pdpDeliveryResult">
+                    <div class="delivery-highlight-item">
+                        <span class="icon">🚚</span>
+                        <div>
+                            <strong>Free Delivery</strong> by <span class="highlight-date" id="pdpDeliveryDate">Friday</span>
+                            <div class="delivery-subtext">Free shipping on all refrigerator orders across India</div>
+                        </div>
+                    </div>
+                    <div class="delivery-perk-row">
+                        <span class="perk-badge">💵 Cash on Delivery Available</span>
+                        <span class="perk-badge">🔄 7 Days Replacement</span>
+                        <span class="perk-badge">🛠️ Free Installation by Brand</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Features Section -->
+            <div class="pdp-key-features-card">
+                <h3 class="pdp-features-heading">Key Features &amp; Highlights</h3>
+                <div class="pdp-features-grid">
+                    <div class="feature-item">
+                        <span class="feature-bullet">✔</span>
+                        <div>
+                            <strong>Capacity:</strong> {{ product.capacity_litres }} Litres (Ideal for family storage)
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-bullet">✔</span>
+                        <div>
+                            <strong>Energy Star Rating:</strong> {{ product.energy_rating }} Star BEE Certified (Energy Saving)
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-bullet">✔</span>
+                        <div>
+                            <strong>Compressor:</strong> {{ product.compressor_warranty }}
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-bullet">✔</span>
+                        <div>
+                            <strong>Cooling Technology:</strong> {{ product.cooling_technology }}
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-bullet">✔</span>
+                        <div>
+                            <strong>Configuration:</strong> {{ product.get_number_of_doors_display }}
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-bullet">✔</span>
+                        <div>
+                            <strong>Dimensions:</strong> {{ product.width_cm }} W &times; {{ product.height_cm }} H &times; {{ product.depth_cm }} D cm
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Purchase Action & Quantity Selector -->
+            {% if product.stock_quantity > 0 %}
+            <div class="pdp-buy-action-box">
+                <form action="{% url 'core:add_to_cart' product.id %}" method="post" class="pdp-action-form-main">
+                    {% csrf_token %}
+                    <div class="pdp-qty-stepper-row">
+                        <label for="pdp-quantity-main" class="qty-label">Quantity:</label>
+                        <div class="pdp-stepper-control">
+                            <button type="button" class="stepper-btn" onclick="pdpAdjustQty(-1)" aria-label="Decrease quantity">-</button>
+                            <input type="number" id="pdp-quantity-main" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" class="stepper-field" readonly>
+                            <button type="button" class="stepper-btn" onclick="pdpAdjustQty(1, {{ product.stock_quantity }})" aria-label="Increase quantity">+</button>
+                        </div>
+                        <span class="stock-note">(Max: {{ product.stock_quantity }} units per order)</span>
+                    </div>
+
+                    <div class="pdp-cta-button-group main-cta-group">
+                        <button type="submit" name="action" value="add_to_cart" class="btn btn-pdp-cart btn-lg" id="btnAddToCart">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                            <span>Add to Cart</span>
+                        </button>
+                        <button type="submit" name="action" value="buy_now" class="btn btn-pdp-buynow btn-lg" id="btnBuyNow">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                            <span>Buy Now</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Manufacturer Warranty Card -->
+            <div class="pdp-warranty-highlight">
+                <div class="warranty-icon">🛡️</div>
+                <div class="warranty-text-group">
+                    <span class="warranty-main-title">Official Manufacturer Warranty Included</span>
+                    <span class="warranty-sub-title">{{ product.product_warranty }} Comprehensive &bull; {{ product.compressor_warranty }}</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- LOWER SECTION: DESCRIPTION, DETAILED SPECS, AND RELATED MODELS -->
+    <!-- ============================================================== -->
+    <div class="pdp-lower-sections">
+
+        <!-- 1. PRODUCT DESCRIPTION -->
+        <section class="pdp-content-section" id="productDescriptionSection">
+            <h2 class="pdp-section-heading">Product Description</h2>
+            <div class="pdp-editorial-text">
+                <p>{{ product.description }}</p>
+                <p>
+                    Engineered by <strong>{{ product.brand.name }}</strong> with <strong>{{ product.cooling_technology }}</strong>, this {{ product.capacity_litres }}L refrigerator maintains consistent cooling temperatures, prevents thermal fluctuation, and keeps vegetables, dairy, and perishables fresh for days. Its premium {{ product.color }} exterior complements any modern kitchen decor.
+                </p>
+            </div>
+        </section>
+
+        {% if 'Bottom Freezer' in product.name or product.id == 11 %}
+        <!-- ============================================================== -->
+        <!-- BOSCH SPECIOUS BOTTOM FREEZER IMMERSIVE FEATURE SHOWCASE       -->
+        <!-- Official Reference: https://www.bosch-home.in/products/refrigerator/bottom-freezer -->
+        <!-- ============================================================== -->
+        <section class="bosch-pdp-showcase" id="boschBottomFreezerShowcase">
+            <!-- Official Brand Header -->
+            <div class="bosch-showcase-header">
+                <div class="bosch-brand-row">
+                    <span class="bosch-logo-badge">
+                        <svg viewBox="0 0 561 224" width="84" height="34" class="bosch-svg-mark">
+                            <rect width="560.2" height="223.6" fill="transparent"/>
+                            <path d="m239.71 110.32c6.8777-2.6718 11.38-9.3537 11.294-16.761 0-15.085-10.653-22.563-25.284-22.563h-38.375v82h41.712c12.834 0 25.412-9.0252 25.412-22.821 0-16.374-14.76-19.726-14.76-19.855zm-32.327-22.311h15.178c2.1188-0.12391 4.1908 0.63828 5.6917 2.0937s2.2869 3.4646 2.1591 5.5191c-0.041114 2.0511-0.94461 3.997-2.5011 5.3865-1.5565 1.3895-3.6308 2.1021-5.7423 1.9726h-14.786v-14.972zm15.802 46.987h-14.8v-16h14.421c7.2103 0 10.626 3.2 10.626 7.936 0 5.888-4.3009 8.064-10.246 8.064z" fill="#ED0007"/>
+                            <path d="m299.05 68c-23.674 0-37.569 18.982-37.569 43 0 24.147 13.895 43 37.569 43 23.802 0 37.569-18.853 37.569-43 0-24.018-13.767-43-37.569-43zm-0.064695 66c-11.645 0-17.468-10.321-17.468-23.064 0-12.742 5.8225-22.936 17.468-22.936 11.645 0 17.597 10.321 17.597 22.936 0 12.87-5.9519 23.064-17.597 23.064z" fill="#ED0007"/>
+                            <path d="m380.75 102.8-2.8351-0.64315c-6.9589-1.4149-12.5-3.2158-12.5-8.2324 0-5.4025 5.2836-7.5892 9.9229-7.5892 6.3973 0.10038 12.465 2.8492 16.753 7.5892l12.758-12.606c-5.7991-6.5602-15.206-12.863-29.897-12.863-17.268 0-30.413 9.6473-30.413 25.726 0 14.664 10.567 21.867 23.454 24.568l2.8351 0.64315c10.696 2.1867 14.691 3.8589 14.691 9.0041 0 4.888-4.3815 8.1037-11.083 8.1037-7.9898 0-15.206-3.473-20.748-10.548l-13.016 12.863c7.2166 8.6183 16.366 15.307 34.021 15.307 15.335 0 31.702-8.7469 31.702-26.627 0.25774-18.651-13.918-22.253-25.645-24.697z" fill="#ED0007"/>
+                            <path d="m452.27 134.7c-9.0208 0-18.428-7.4606-18.428-23.797 0-14.535 8.763-22.639 17.913-22.639 7.2166 0 11.469 3.3444 14.82 9.1328l16.495-10.934c-8.2476-12.477-18.042-17.751-31.573-17.751-24.743 0-38.145 19.166-38.145 42.32 0 24.311 14.82 43.349 37.887 43.349 16.237 0 23.97-5.6598 32.346-17.751l-16.624-11.191c-3.3506 5.4025-6.9589 9.2614-14.691 9.2614z" fill="#ED0007"/>
+                            <polygon points="538.09 70.638 538.09 100.74 513.22 100.74 513.22 70.638 491.7 70.638 491.7 152.45 513.22 152.45 513.22 120.16 538.09 120.16 538.09 152.45 559.61 152.45 559.61 70.638" fill="#ED0007"/>
+                            <path d="m64.115 50c-34.305 0-62.115 27.758-62.115 62 0 34.242 27.81 62 62.115 62 34.305 0 62.115-27.758 62.115-62-0.018486-34.234-27.817-61.982-62.115-62zm0 118c-30.985 0-56.103-25.072-56.103-56s25.118-56 56.103-56c30.985 0 56.103 25.072 56.103 56-0.031844 30.915-25.132 55.968-56.103 56z" fill="#000" fill-rule="nonzero"/>
+                            <path d="m89.295 73h-4.2585v21.105h-42.714v-21.105h-4.3876c-13.052 8.5369-20.906 23-20.906 38.5 0 15.5 7.8538 29.963 20.906 38.5h4.3876v-21.105h42.714v21.105h4.2585c13.052-8.5369 20.906-23 20.906-38.5 0-15.5-7.8538-29.963-20.906-38.5zm-52.229 69c-8.9213-7.7431-14.026-18.843-14.026-30.5 0-11.657 5.1046-22.757 14.026-30.5v61zm48.089-19h-43.079v-23h43.079v23zm6.0111 19v-12.951-35.098-12.951c8.927 7.7767 14.026 18.864 14.026 30.5 0 11.636-5.0988 22.723-14.026 30.5z" fill="#000" fill-rule="nonzero"/>
+                        </svg>
+                    </span>
+                    <span class="bosch-tag-pill">German Engineered for Indian Homes</span>
+                    <span class="bosch-badge-edition">Bottom-Freezer Edition</span>
+                </div>
+                <h2 class="bosch-main-title">Bosch Specious Bottom Freezer Refrigerator</h2>
+                <p class="bosch-main-subtitle">Enjoy the luxury of space with the all-new Bottom Freezer Refrigerator.</p>
+            </div>
+
+            <!-- Large Hero Banner Showcase -->
+            <div class="bosch-hero-banner-card">
+                <img src="{% static 'images/bosch_showcase/banner.jpg' %}" alt="Bosch Bottom Freezer Refrigerator in Kitchen" class="bosch-banner-img">
+                <div class="bosch-banner-overlay-bar">
+                    <div class="bosch-feature-badges-strip">
+                        <span class="bf-pill">🧊 Eye-Level Refrigerator</span>
+                        <span class="bf-pill">🌿 VitaFresh™ 3x Freshness</span>
+                        <span class="bf-pill">⚡ VarioInverter Efficiency</span>
+                        <span class="bf-pill">🔄 2 Independent Circuits</span>
+                        <span class="bf-pill">🛡️ 10 Years Warranty</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story 1: Back Care Ergonomics -->
+            <div class="bosch-story-row">
+                <div class="bosch-story-media">
+                    <img src="{% static 'images/bosch_showcase/back_care.jpg' %}" alt="Thoughtfully designed to take care of your back" class="bosch-story-photo">
+                </div>
+                <div class="bosch-story-info">
+                    <span class="bosch-story-badge">Ergonomic Innovation</span>
+                    <h3 class="bosch-story-heading">Thoughtfully designed to take care of your back.</h3>
+                    <p class="bosch-story-text">
+                        Since you open the fridge section 80% more often than the freezer, Bosch bottom freezer refrigerators place the refrigerator compartment right at comfortable eye level. Enjoy seamless access to fresh foods, milk, vegetables, and everyday beverages without straining or bending down.
+                    </p>
+                    <div class="bosch-story-perks">
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Eye-Level Daily Access:</strong> Fresh groceries right before your eyes without bending.</span>
+                        </div>
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Glide-Out Freezer Drawers:</strong> Deep bottom pull-out baskets keep frozen food neatly organized.</span>
+                        </div>
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Back-Care Comfort:</strong> Eliminates back strain for seniors and daily home cooks.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story 2: VarioInverter & 2 Separate Cooling Circuits -->
+            <div class="bosch-story-row reverse-cols">
+                <div class="bosch-story-media">
+                    <img src="{% static 'images/bosch_showcase/circuits.jpg' %}" alt="VarioInverter Compressor & 2 Separate Cooling circuits" class="bosch-story-photo">
+                </div>
+                <div class="bosch-story-info">
+                    <span class="bosch-story-badge">Precision German Engineering</span>
+                    <h3 class="bosch-story-heading">An inverter that adjusts to both what's inside and outside the fridge: VarioInverter Compressor</h3>
+                    <p class="bosch-story-text">
+                        Equipped with intelligent VarioInverter compressor technology and <strong>2 Separate Cooling Circuits</strong>. Independent temperature controls for fridge and freezer maintain ideal humidity, save power, and prevent odor mixing between sections.
+                    </p>
+                    <div class="bosch-story-perks">
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>2 Separate Cooling Circuits:</strong> Zero odor transfer between fridge and freezer.</span>
+                        </div>
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Dynamic Inverter Modulation:</strong> Continuously adjusts power to save up to 45% electricity.</span>
+                        </div>
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Whisper-Quiet Operation:</strong> State-of-the-art German motor dampening below 38 dB.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story 3: VitaFresh Technology -->
+            <div class="bosch-story-row">
+                <div class="bosch-story-media">
+                    <img src="{% static 'images/bosch_showcase/vitafresh.jpg' %}" alt="Revolutionary VitaFresh Technology" class="bosch-story-photo">
+                </div>
+                <div class="bosch-story-info">
+                    <span class="bosch-story-badge">Freshness Preservation</span>
+                    <h3 class="bosch-story-heading">Enjoy long-lasting freshness with our revolutionary VitaFresh Technology.</h3>
+                    <p class="bosch-story-text">
+                        VitaFresh drawers provide the ideal environment for all your groceries through controlled humidity and micro-climate management. Fruits and vegetables stay crisp, retaining moisture and essential vitamins up to 3x longer.
+                    </p>
+                    <div class="bosch-story-perks">
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Optimal Moisture Seal:</strong> Retains essential hydration in leafy greens and vegetables.</span>
+                        </div>
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Adjustable Humidity Slider:</strong> Tailor conditions for delicate berries or crunchy root veggies.</span>
+                        </div>
+                        <div class="perk-item">
+                            <span class="perk-icon">✓</span>
+                            <span><strong>Nutrient Retention:</strong> Preserves vitamins and natural flavors for days.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Story 4: MultiAirflow, SuperCooling & SuperFreezing Trio Cards -->
+            <div class="bosch-trio-section">
+                <h3 class="bosch-trio-title">Advanced Airflow &amp; Rapid Cooling Programs</h3>
+                <div class="bosch-features-grid-3">
+                    <!-- Card 1: MultiAirflow -->
+                    <div class="bosch-feature-box">
+                        <div class="feature-box-media">
+                            <img src="{% static 'images/bosch_showcase/multiairflow.jpg' %}" alt="MultiAirflow feature for improved circulation">
+                        </div>
+                        <div class="feature-box-content">
+                            <h4>MultiAirflow Circulation</h4>
+                            <p>Gentle, uniform currents of cold air emerge at all levels of the chilling and freezing area, eliminating warm spots and reducing chilling time.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: SuperCooling -->
+                    <div class="bosch-feature-box">
+                        <div class="feature-box-media">
+                            <img src="{% static 'images/bosch_showcase/supercooling.jpg' %}" alt="SuperCooling program will give you the coolest drinks">
+                        </div>
+                        <div class="feature-box-content">
+                            <h4>SuperCooling Program</h4>
+                            <p>Lowers the temperature with one touch to rapidly chill warm beverages and fresh groceries as soon as you bring them home from shopping.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: SuperFreezing -->
+                    <div class="bosch-feature-box">
+                        <div class="feature-box-media">
+                            <img src="{% static 'images/bosch_showcase/superfreezing.jpg' %}" alt="With SuperFreezing program, get ice instantly">
+                        </div>
+                        <div class="feature-box-content">
+                            <h4>SuperFreezing &amp; Instant Ice</h4>
+                            <p>Accelerates freezing for ice cubes and protects existing frozen items from defrosting when loading newly purchased groceries into the freezer.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Official Warranty & Reference Strip -->
+            <div class="bosch-warranty-banner">
+                <div class="warranty-badge-side">
+                    <span class="w-number">10</span>
+                    <div class="w-labels">
+                        <span class="w-top">YEARS</span>
+                        <span class="w-sub">WARRANTY</span>
+                    </div>
+                </div>
+                <div class="warranty-info-side">
+                    <h4>Enjoy 10-Year Warranty on the Compressor</h4>
+                    <p>German engineering guarantees tested reliability, energy efficiency, and peace of mind for Indian homes.</p>
+                </div>
+                <div class="warranty-link-side">
+                    <a href="https://www.bosch-home.in/products/refrigerator/bottom-freezer" target="_blank" rel="noopener noreferrer" class="bosch-official-link">
+                        <span>View Official Bosch India Page</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 2. TECHNICAL SPECIFICATIONS -->
+        <section class="pdp-content-section" id="technicalSpecsSection">
+            <h2 class="pdp-section-heading">Technical Specifications</h2>
+            <p class="pdp-section-subheading">Verified specifications and manufacturer parameters for model {{ product.model_number }}.</p>
+
+            <div class="pdp-specs-grid">
+                
+                <!-- Category 1: General Information -->
+                <div class="pdp-spec-group">
+                    <h3 class="spec-group-title">General Information</h3>
+                    <table class="pdp-spec-table">
+                        <tbody>
+                            <tr><th>Brand</th><td>{{ product.brand.name }}</td></tr>
+                            <tr><th>Model Number</th><td>{{ product.model_number }}</td></tr>
+                            <tr><th>Refrigerator Type</th><td>{{ product.category.name }}</td></tr>
+                            <tr><th>Number of Doors</th><td>{{ product.get_number_of_doors_display }}</td></tr>
+                            <tr><th>Exterior Finish / Colour</th><td>{{ product.color }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Category 2: Capacity & Dimensions -->
+                <div class="pdp-spec-group">
+                    <h3 class="spec-group-title">Capacity &amp; Dimensions</h3>
+                    <table class="pdp-spec-table">
+                        <tbody>
+                            <tr><th>Total Storage Capacity</th><td>{{ product.capacity_litres }} Litres</td></tr>
+                            <tr><th>Width</th><td>{{ product.width_cm }} cm</td></tr>
+                            <tr><th>Height</th><td>{{ product.height_cm }} cm</td></tr>
+                            <tr><th>Depth</th><td>{{ product.depth_cm }} cm</td></tr>
+                            <tr><th>Family Suitability</th><td>3 to 5 Members</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Category 3: Performance & Cooling -->
+                <div class="pdp-spec-group">
+                    <h3 class="spec-group-title">Performance &amp; Cooling</h3>
+                    <table class="pdp-spec-table">
+                        <tbody>
+                            <tr><th>Cooling Technology</th><td>{{ product.cooling_technology }}</td></tr>
+                            <tr><th>Compressor Type</th><td>Inverter / Energy Efficient Compressor</td></tr>
+                            <tr><th>Shelves Material</th><td>Toughened Glass Shelves</td></tr>
+                            <tr><th>BEE Star Rating</th><td>{{ product.energy_rating }} Star Rating</td></tr>
+                            <tr><th>Annual Energy Consumption</th><td>{{ product.annual_energy_consumption }} kWh/year</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Category 4: Warranty & Service -->
+                <div class="pdp-spec-group">
+                    <h3 class="spec-group-title">Warranty &amp; Support</h3>
+                    <table class="pdp-spec-table">
+                        <tbody>
+                            <tr><th>Product Warranty</th><td>{{ product.product_warranty }}</td></tr>
+                            <tr><th>Compressor Warranty</th><td>{{ product.compressor_warranty }}</td></tr>
+                            <tr><th>Installation</th><td>Free Brand Installation Available</td></tr>
+                            <tr><th>Service Type</th><td>Technician Visit on Demand</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. SIMILAR REFRIGERATORS (RELATED PRODUCTS) -->
+        {% if related_products %}
+        <section class="pdp-content-section" id="relatedProductsSection">
+            <h2 class="pdp-section-heading">Similar Refrigerators You May Like</h2>
+            <p class="pdp-section-subheading">Compare with other top-rated models in the {{ product.category.name }} category.</p>
+
+            <div class="products-grid pdp-related-grid">
+                {% for r in related_products %}
+                <div class="product-card">
+                    <a href="{% url 'core:product_detail' r.id %}" class="product-card-img-link">
+                        {% if r.image %}
+                            <img src="{{ r.image.url }}" alt="{{ r.name }}" class="product-card-img" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                        {% else %}
+                            <img src="{% static 'images/placeholder_refrigerator.jpg' %}" alt="{{ r.name }}" class="product-card-img">
+                        {% endif %}
+                    </a>
+                    <div class="product-card-body">
+                        <div class="product-brand-row">
+                            <span class="product-brand-tag">{{ r.brand.name }}</span>
+                            <span class="product-star-rating">★ {{ r.energy_rating }} Star</span>
+                        </div>
+                        <h3 class="product-title">
+                            <a href="{% url 'core:product_detail' r.id %}">{{ r.name }}</a>
+                        </h3>
+                        <div class="product-price-section">
+                            <span class="current-price">₹{{ r.price|floatformat:0 }}</span>
+                            {% if r.original_price and r.original_price > r.price %}
+                                <span class="original-price"><del>₹{{ r.original_price|floatformat:0 }}</del></span>
+                                <span class="discount-percent">{{ r.discount }}% off</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'core:product_detail' r.id %}" class="btn btn-secondary btn-sm btn-block" style="margin-top: 10px;">
+                            View Details &rarr;
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Toast Notification for Share / Wishlist -->
+<div id="pdpToast" class="pdp-toast-notification" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Modern E-Commerce Refrigerator Gallery & Product Page Controller
+    document.addEventListener('DOMContentLoaded', function() {
+        const mainImg = document.getElementById('mainGalleryImg');
+        const viewBadge = document.getElementById('galleryViewBadge');
+        const counterBadge = document.getElementById('galleryCounterBadge');
+        const descBox = document.getElementById('galleryDescBox');
+        const prevBtn = document.getElementById('galleryPrevBtn');
+        const nextBtn = document.getElementById('galleryNextBtn');
+        const thumbItems = Array.from(document.querySelectorAll('.pdp-thumb-card'));
+        const dotItems = Array.from(document.querySelectorAll('.carousel-dot'));
+        const zoomFrame = document.getElementById('galleryFrame');
+        const zoomLens = document.getElementById('galleryZoomLens');
+        const zoomResult = document.getElementById('galleryZoomResult');
+        const shareBtn = document.getElementById('pdpShareBtn');
+        const toast = document.getElementById('pdpToast');
+
+        let currentIndex = 0;
+        const totalViews = thumbItems.length;
+
+        function showToast(msg) {
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('visible');
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3000);
+        }
+
+        function hideZoom() {
+            if (mainImg) {
+                mainImg.classList.remove('zoomed');
+                mainImg.style.transformOrigin = 'center center';
+            }
+            if (zoomFrame) zoomFrame.classList.remove('zoom-active');
+            if (zoomLens) zoomLens.style.display = 'none';
+            if (zoomResult) zoomResult.style.display = 'none';
+        }
+
+        function setGalleryView(index) {
+            if (totalViews === 0) return;
+            if (index < 0) index = totalViews - 1;
+            if (index >= totalViews) index = 0;
+            currentIndex = index;
+
+            const selectedThumb = thumbItems[currentIndex];
+            if (!selectedThumb) return;
+            hideZoom();
+
+            const imgUrl = selectedThumb.getAttribute('data-url');
+            const imgLabel = selectedThumb.getAttribute('data-label');
+            const imgDesc = selectedThumb.getAttribute('data-desc');
+            const counterText = selectedThumb.getAttribute('data-counter') || `${currentIndex + 1} / ${totalViews}`;
+
+            // Smooth image transition
+            if (mainImg) {
+                mainImg.style.opacity = '0.25';
+                setTimeout(() => {
+                    mainImg.src = imgUrl;
+                    mainImg.alt = imgLabel;
+                    mainImg.style.opacity = '1';
+                }, 110);
+            }
+
+            // Update badge, counter & caption
+            if (viewBadge) viewBadge.textContent = imgLabel;
+            if (counterBadge) counterBadge.textContent = counterText;
+            if (descBox) descBox.textContent = imgDesc;
+
+            // Highlight active thumbnail
+            thumbItems.forEach((thumb, i) => {
+                if (i === currentIndex) {
+                    thumb.classList.add('active');
+                    thumb.setAttribute('aria-selected', 'true');
+                    thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    thumb.classList.remove('active');
+                    thumb.setAttribute('aria-selected', 'false');
+                }
+            });
+
+            // Highlight active carousel dot
+            dotItems.forEach((dot, i) => {
+                if (i === currentIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        // Navigation Arrows
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                setGalleryView(currentIndex - 1);
+            });
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                setGalleryView(currentIndex + 1);
+            });
+        }
+
+        // Thumbnail Click & Keyboard Navigation
+        thumbItems.forEach(thumb => {
+            thumb.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-index'), 10);
+                setGalleryView(idx);
+            });
+
+            thumb.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const idx = parseInt(this.getAttribute('data-index'), 10);
+                    setGalleryView(idx);
+                }
+            });
+        });
+
+        // Carousel Dots Click
+        dotItems.forEach(dot => {
+            dot.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-index'), 10);
+                setGalleryView(idx);
+            });
+        });
+
+        // Keyboard Arrow Left & Right Keys
+        document.addEventListener('keydown', function(e) {
+            if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+            if (e.key === 'ArrowLeft') {
+                setGalleryView(currentIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+                setGalleryView(currentIndex + 1);
+            }
+        });
+
+        // Show a tracked magnifier lens and matching detail pane on desktop.
+        if (zoomFrame && mainImg) {
+            zoomFrame.addEventListener('mousemove', function(e) {
+                const imageRect = mainImg.getBoundingClientRect();
+                if (!imageRect.width || !imageRect.height ||
+                    e.clientX < imageRect.left || e.clientX > imageRect.right ||
+                    e.clientY < imageRect.top || e.clientY > imageRect.bottom) {
+                    hideZoom();
+                    return;
+                }
+
+                if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && zoomLens && zoomResult) {
+                    const frameRect = zoomFrame.getBoundingClientRect();
+                    const lensWidth = Math.min(imageRect.width * 0.32, frameRect.width * 0.34);
+                    const lensHeight = Math.min(imageRect.height * 0.32, frameRect.height * 0.34);
+                    const pointerX = e.clientX - imageRect.left;
+                    const pointerY = e.clientY - imageRect.top;
+                    const lensX = Math.max(0, Math.min(pointerX - lensWidth / 2, imageRect.width - lensWidth));
+                    const lensY = Math.max(0, Math.min(pointerY - lensHeight / 2, imageRect.height - lensHeight));
+                    const frameX = imageRect.left - frameRect.left + lensX;
+                    const frameY = imageRect.top - frameRect.top + lensY;
+                    zoomLens.style.display = 'block';
+                    zoomResult.style.display = 'block';
+                    const zoomScale = zoomResult.clientWidth / lensWidth;
+
+                    zoomLens.style.width = `${lensWidth}px`;
+                    zoomLens.style.height = `${lensHeight}px`;
+                    zoomLens.style.left = `${frameX}px`;
+                    zoomLens.style.top = `${frameY}px`;
+                    zoomResult.style.backgroundImage = `url("${mainImg.currentSrc || mainImg.src}")`;
+                    zoomResult.style.backgroundSize = `${imageRect.width * zoomScale}px ${imageRect.height * zoomScale}px`;
+                    zoomResult.style.backgroundPosition = `${-lensX * zoomScale}px ${-lensY * zoomScale}px`;
+                    zoomFrame.classList.add('zoom-active');
+                    mainImg.classList.remove('zoomed');
+                } else {
+                    const x = ((e.clientX - imageRect.left) / imageRect.width) * 100;
+                    const y = ((e.clientY - imageRect.top) / imageRect.height) * 100;
+                    mainImg.style.transformOrigin = `${x}% ${y}%`;
+                    mainImg.classList.add('zoomed');
+                }
+            });
+
+            zoomFrame.addEventListener('mouseleave', hideZoom);
+        }
+
+        // Share Button (Web Share API or Clipboard Copy)
+        if (shareBtn) {
+            shareBtn.addEventListener('click', function() {
+                const shareData = {
+                    title: document.title,
+                    text: 'Check out this refrigerator on FridgeSmart: {{ product.brand.name }} {{ product.name }}',
+                    url: window.location.href,
+                };
+                if (navigator.share) {
+                    navigator.share(shareData).catch(() => {});
+                } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(window.location.href).then(() => {
+                        showToast('✓ Link copied to clipboard!');
+                    });
+                } else {
+                    showToast('✓ Link: ' + window.location.href);
+                }
+            });
+        }
+
+        // Pincode Checker Simulation
+        const pinInput = document.getElementById('pdpPincodeInput');
+        const pinBtn = document.getElementById('pdpPincodeCheckBtn');
+        const pinDate = document.getElementById('pdpDeliveryDate');
+
+        if (pinBtn && pinInput) {
+            pinBtn.addEventListener('click', function() {
+                const val = pinInput.value.trim();
+                if (/^\d{6}$/.test(val)) {
+                    // Calculate a dynamic delivery day (3 days from now)
+                    const now = new Date();
+                    now.setDate(now.getDate() + 3);
+                    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    const dayName = days[now.getDay()];
+                    const dateStr = `${dayName}, ${now.getDate()} ${months[now.getMonth()]}`;
+                    
+                    if (pinDate) pinDate.textContent = dateStr;
+                    showToast(`✓ Delivering to ${val} by ${dateStr}!`);
+                } else {
+                    showToast('⚠️ Please enter a valid 6-digit Pincode');
+                }
+            });
+        }
+
+        // Sync Gallery Bottom Form Quantity with Main Form Quantity
+        const mainQtyInput = document.getElementById('pdp-quantity-main');
+        const galleryQtyInput = document.getElementById('pdp-gallery-qty');
+
+        window.pdpAdjustQty = function(delta, max) {
+            if (!mainQtyInput) return;
+            let val = parseInt(mainQtyInput.value) || 1;
+            val += delta;
+            if (val < 1) val = 1;
+            if (max && val > max) val = max;
+            mainQtyInput.value = val;
+            if (galleryQtyInput) galleryQtyInput.value = val;
+        };
+    });
+</script>
+{% endblock %}

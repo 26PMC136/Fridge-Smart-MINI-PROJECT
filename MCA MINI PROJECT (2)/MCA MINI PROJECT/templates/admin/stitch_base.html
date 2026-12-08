@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>{% block title %}FridgeSmart — Enterprise Operations Portal{% endblock %}</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- Tailwind CSS CDN & Design System Tokens Configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#f8fafc",
+            "background": "#f8fafc",
+            "surface-bright": "#ffffff",
+            "on-surface": "#0f172a",
+            "on-surface-variant": "#475569",
+            "on-background": "#0f172a",
+            "primary": "#0284c7",
+            "on-primary": "#ffffff",
+            "primary-container": "#f0f9ff",
+            "on-primary-container": "#0369a1",
+            "secondary": "#0284c7",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#e0f2fe",
+            "on-secondary-container": "#0369a1",
+            "secondary-fixed": "#bae6fd",
+            "on-secondary-fixed": "#0c4a6e",
+            "secondary-fixed-dim": "#7dd3fc",
+            "tertiary": "#0d9488",
+            "on-tertiary": "#ffffff",
+            "tertiary-container": "#ccfbf1",
+            "on-tertiary-container": "#0f766e",
+            "tertiary-fixed": "#99f6e4",
+            "on-tertiary-fixed": "#134e4a",
+            "error": "#dc2626",
+            "on-error": "#ffffff",
+            "error-container": "#fee2e2",
+            "on-error-container": "#991b1b",
+            "outline": "#cbd5e1",
+            "outline-variant": "#e2e8f0",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f8fafc",
+            "surface-container": "#f1f5f9",
+            "surface-container-high": "#e2e8f0",
+            "surface-container-highest": "#cbd5e1"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-2xs": "0.25rem",
+            "space-xs": "0.375rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "space-2xl": "2rem",
+            "space-3xl": "3rem",
+            "gutter-desktop": "1.75rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "data-mono": ["Inter", "monospace"],
+            "data-metric": ["Inter", "sans-serif"]
+          },
+          "fontSize": {
+            "body-lg": ["15px", { "lineHeight": "22px" }],
+            "body-md": ["13.5px", { "lineHeight": "20px" }],
+            "body-sm": ["12px", { "lineHeight": "16px" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-md": ["12.5px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "700" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "800" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "data-mono": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "data-metric": ["28px", { "lineHeight": "32px", "fontWeight": "700" }]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Force Crisp High-Contrast Light Theme */
+    :root {
+      color-scheme: light !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    main > :first-child { margin-top: 0 !important; }
+    main > :last-child { margin-bottom: 0 !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+
+<body class="bg-surface font-body-md text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- ============================================================== -->
+  <!-- HIGH-CONTRAST LIGHT SIDEBAR (FIXED LEFT)                       -->
+  <!-- ============================================================== -->
+  <aside class="fixed left-0 top-0 h-full w-64 bg-white z-50 flex flex-col justify-between border-r border-slate-200 shadow-sm">
+    <div class="flex flex-col flex-1 min-h-0">
+      
+      <!-- Brand Logo Header in Sidebar -->
+      <a href="{% url 'admin_dashboard' %}" class="h-16 px-space-lg flex items-center gap-space-sm bg-white border-b border-slate-100 hover:bg-slate-50 transition-colors">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          ❄️
+        </div>
+        <div class="flex flex-col leading-tight min-w-0">
+          <span class="font-headline-sm text-headline-sm text-slate-900 font-extrabold tracking-tight truncate">FridgeSmart</span>
+          <span class="font-label-sm text-[11px] text-sky-600 font-bold uppercase tracking-wider">Ops &amp; Admin Portal</span>
+        </div>
+      </a>
+
+      <!-- Navigation Sections Container -->
+      <div class="overflow-y-auto flex-1 px-3 py-3 space-y-4">
+
+        <!-- 1. Core Operations -->
+        <div class="space-y-1">
+          <div class="px-2 py-1 font-label-sm text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+            Core Operations
+          </div>
+          <nav class="space-y-1">
+            <a href="{% url 'admin_dashboard' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'overview' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'overview' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">bar_chart</span>
+                <span class="text-sm">Overview</span>
+              </div>
+            </a>
+            
+            <a href="{% url 'admin_products' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'products' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'products' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">kitchen</span>
+                <span class="text-sm">Products &amp; Inventory</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded {% if active_tab == 'products' %}bg-white/20 text-white{% else %}bg-amber-100 text-amber-800{% endif %} text-[10px] font-bold">Alerts</span>
+            </a>
+
+            <a href="{% url 'admin_orders' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'orders' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'orders' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">shopping_bag</span>
+                <span class="text-sm">Orders &amp; Fulfillment</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded {% if active_tab == 'orders' %}bg-white/20 text-white{% else %}bg-sky-100 text-sky-800{% endif %} text-[10px] font-bold">Active</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- 2. Customer Service & After-Sales -->
+        <div class="space-y-1">
+          <div class="px-2 py-1 font-label-sm text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+            Customer Service &amp; Claims
+          </div>
+          <nav class="space-y-1">
+            <a href="{% url 'admin_warranty' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'warranty' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'warranty' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">verified_user</span>
+                <span class="text-sm">Warranty &amp; Claims</span>
+              </div>
+            </a>
+
+            <a href="{% url 'admin_tickets' %}" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'tickets' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'tickets' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">support_agent</span>
+                <span class="text-sm">Support Tickets Desk</span>
+              </div>
+            </a>
+
+            <a href="/admin/auth/user/" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium transition-all group">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl text-sky-600 group-hover:text-sky-700">group</span>
+                <span class="text-sm">Customer Accounts</span>
+              </div>
+            </a>
+          </nav>
+        </div>
+
+        <!-- 3. System & Database -->
+        <div class="space-y-1">
+          <div class="px-2 py-1 font-label-sm text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+            System &amp; Database
+          </div>
+          <nav class="space-y-1">
+            <a href="/admin/core/stockhistory/" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'stockhistory' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'stockhistory' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">manage_history</span>
+                <span class="text-sm">Stock Movement Logs</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded {% if active_tab == 'stockhistory' %}bg-white/20 text-white{% else %}bg-slate-200 text-slate-700{% endif %} text-[10px] font-bold">Audit</span>
+            </a>
+
+            <a href="/admin/core/" 
+               class="flex items-center justify-between px-3 py-2 rounded-lg transition-all group {% if active_tab == 'classic_models' %}bg-sky-600 text-white font-bold shadow-sm{% else %}text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium{% endif %}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-xl {% if active_tab == 'classic_models' %}text-white{% else %}text-sky-600 group-hover:text-sky-700{% endif %}">tune</span>
+                <span class="text-sm">Classic ModelAdmin</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded {% if active_tab == 'classic_models' %}bg-white/20 text-white{% else %}bg-slate-200 text-slate-700{% endif %} text-[10px] font-bold">ORM</span>
+            </a>
+          </nav>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sidebar Bottom Profile Card -->
+    <div class="p-3 bg-slate-50 border-t border-slate-200 mt-auto">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
+          {{ request.user.username|slice:":2"|upper }}
+        </div>
+        <div class="flex flex-col min-w-0 flex-1 leading-tight">
+          <span class="text-xs font-bold text-slate-900 truncate">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </span>
+          <span class="text-[11px] text-emerald-600 font-semibold truncate flex items-center gap-1 mt-0.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Superuser Active
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
+        <a class="text-rose-600 hover:text-rose-700 font-bold flex items-center gap-1 transition-colors" href="{% url 'core:logout' %}">
+          <span class="material-symbols-outlined text-xs">logout</span> Sign Out
+        </a>
+        <span class="font-data-mono text-slate-400 text-[10px]">FridgeSmart v2.4</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================== -->
+  <!-- TOP HEADER & MAIN CANVAS (LIGHT & CRISP)                       -->
+  <!-- ============================================================== -->
+  <div class="pl-64">
+    <header class="fixed top-0 left-64 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs z-40 px-space-lg flex items-center justify-between gap-space-lg">
+      
+      <!-- Top Search & Quick Actions -->
+      <div class="flex items-center gap-space-md flex-1 max-w-2xl">
+        <form method="get" action="{% url 'admin_products' %}" class="relative w-full max-w-md">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+          <input class="w-full h-9 pl-9 pr-14 bg-slate-100 border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all" 
+                 placeholder="Search models (e.g. GL-T382VPZX, FS-2026)..." 
+                 name="q" 
+                 type="search"/>
+          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 font-data-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">⌘K</kbd>
+        </form>
+
+        <div class="hidden xl:flex items-center gap-2 shrink-0">
+          <a href="/admin/core/product/add/" class="inline-flex items-center gap-1 px-3 h-8 bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold text-xs rounded-lg border border-sky-200 transition-colors">
+            <span class="material-symbols-outlined text-sm">add</span> Add Refrigerator
+          </a>
+          <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-1 px-3 h-8 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-sm">archive</span> Stock Intake
+          </a>
+        </div>
+      </div>
+
+      <!-- Top Right Badges & Controls -->
+      <div class="flex items-center gap-4 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 font-data-mono text-xs text-emerald-700 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Production Engine
+        </span>
+
+        <a href="{% url 'admin_products' %}?stock=low" title="Low stock alerts" class="relative p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-xl">notifications</span>
+          <span class="absolute top-1 right-1 w-4 h-4 bg-rose-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold">!</span>
+        </a>
+
+        <!-- Storefront Link -->
+        <a class="hidden lg:inline-flex items-center gap-1 font-semibold text-xs text-sky-700 hover:text-sky-900 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition-colors" href="{% url 'core:home' %}">
+          View Storefront →
+        </a>
+
+        <div class="flex items-center pl-1">
+          <div class="w-8 h-8 rounded-full bg-sky-600 text-white flex items-center justify-center font-bold text-xs ring-2 ring-sky-200">
+            {{ request.user.username|slice:":2"|upper }}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Flash Notification Toast inside Admin -->
+    {% if messages %}
+    <div class="fixed top-20 right-6 z-50 flex flex-col gap-2 max-w-md">
+      {% for m in messages %}
+      <div class="flex items-center justify-between p-3 rounded-lg shadow-lg text-sm font-semibold transition-all {% if m.tags == 'success' %}bg-emerald-50 text-emerald-900 border border-emerald-300{% elif m.tags == 'error' %}bg-rose-50 text-rose-900 border border-rose-300{% else %}bg-white text-slate-900 border border-slate-200{% endif %}">
+        <span>{{ m }}</span>
+        <button onclick="this.parentElement.remove()" class="ml-3 text-lg font-bold opacity-70 hover:opacity-100">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Workspace Block -->
+    <main class="w-full pt-16 bg-slate-50 min-h-screen px-gutter-desktop py-space-xl">
+      {% block admin_content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

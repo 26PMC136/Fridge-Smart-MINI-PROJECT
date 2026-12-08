@@ -1,0 +1,170 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}{{ block.super }}
+<script src="{% url 'admin:jsi18n' %}"></script>
+{{ media }}
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static "admin/css/forms.css" %}">
+<style>
+  /* Clean Changeform & Fieldset Modernization */
+  .changeform-container {
+    max-width: 100%;
+  }
+  .module h2 {
+    letter-spacing: -0.01em;
+  }
+  .form-row {
+    padding: 14px 0 !important;
+  }
+  .inline-group .tabular tr.has_original td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+</style>
+{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-form{% endblock %}
+
+{% block breadcrumbs %}
+  {% if opts.model_name == 'product' %}
+    <span class="sep">/</span>
+    <a href="{% url 'admin_products' %}">Products &amp; Inventory</a>
+    <span class="sep">/</span>
+    <span class="text-slate-800 font-bold">{% if add %}Add New Refrigerator{% else %}{{ original.brand.name }} {{ original.name|truncatewords:6 }}{% endif %}</span>
+  {% elif opts.model_name == 'order' %}
+    <span class="sep">/</span>
+    <a href="{% url 'admin_orders' %}">Orders &amp; Fulfillment</a>
+    <span class="sep">/</span>
+    <span class="text-slate-800 font-bold">{% if add %}Add Order{% else %}Order #{{ original.order_id }}{% endif %}</span>
+  {% elif opts.model_name == 'supportticket' %}
+    <span class="sep">/</span>
+    <a href="{% url 'admin_tickets' %}">Support Tickets Desk</a>
+    <span class="sep">/</span>
+    <span class="text-slate-800 font-bold">{% if add %}Add Ticket{% else %}Ticket #{{ original.ticket_id }}{% endif %}</span>
+  {% elif opts.model_name == 'warrantyrecord' or opts.model_name == 'warrantyservicerequest' %}
+    <span class="sep">/</span>
+    <a href="{% url 'admin_warranty' %}">Appliance Warranty Desk</a>
+    <span class="sep">/</span>
+    <span class="text-slate-800 font-bold">{% if add %}Add Record{% else %}{{ original }}{% endif %}</span>
+  {% else %}
+    <span class="sep">/</span>
+    <a href="{% url 'admin_classic_models' %}">System Models</a>
+    <span class="sep">/</span>
+    <span class="text-slate-800 font-bold">{{ title }}</span>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="changeform-container">
+
+  <!-- TOP ACTION BANNER & RETURN NAVIGATION -->
+  <div class="mb-6 bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      {% if opts.model_name == 'product' %}
+        <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-lg transition-colors border border-sky-200 shadow-2xs">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          Return to Products &amp; Inventory
+        </a>
+      {% elif opts.model_name == 'order' %}
+        <a href="{% url 'admin_orders' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-lg transition-colors border border-sky-200 shadow-2xs">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          Return to Orders Desk
+        </a>
+      {% elif opts.model_name == 'supportticket' %}
+        <a href="{% url 'admin_tickets' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-lg transition-colors border border-sky-200 shadow-2xs">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          Return to Support Desk
+        </a>
+      {% elif opts.model_name == 'warrantyrecord' or opts.model_name == 'warrantyservicerequest' %}
+        <a href="{% url 'admin_warranty' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-lg transition-colors border border-sky-200 shadow-2xs">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          Return to Warranty Desk
+        </a>
+      {% else %}
+        <a href="{% url 'admin_classic_models' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-lg transition-colors border border-slate-200 shadow-2xs">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          Return to Admin Directory
+        </a>
+      {% endif %}
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          {% if add %}New {{ opts.verbose_name }}{% else %}Editing {{ opts.verbose_name }}{% endif %}
+        </div>
+        <div class="text-sm font-extrabold text-slate-900 truncate max-w-md">
+          {% if add %}Create New Record{% else %}{{ original }}{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Storefront Link or Extra Tools -->
+    <div class="flex items-center gap-2">
+      {% if not add and opts.model_name == 'product' and original.pk %}
+        <a href="{% url 'core:product_detail' original.pk %}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-sm text-sky-600">open_in_new</span>
+          View Live PDP
+        </a>
+      {% endif %}
+      <a href="{% url 'admin_classic_models' %}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition-colors">
+        <span class="material-symbols-outlined text-sm text-sky-600">tune</span>
+        ORM Directory
+      </a>
+    </div>
+  </div>
+
+  <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}{% if form_url %}action="{{ form_url }}" {% endif %}method="post" id="{{ opts.model_name }}_form" novalidate>
+    {% csrf_token %}
+    {% block form_top %}{% endblock %}
+
+    <div>
+      {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+      {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+      {% if save_on_top %}{% block submit_buttons_top %}{% submit_row %}{% endblock %}{% endif %}
+
+      {% if errors %}
+        <div class="errornote mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-sm font-bold shadow-xs">
+          {% blocktranslate count counter=errors|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+        </div>
+        {{ adminform.form.non_field_errors }}
+      {% endif %}
+
+      {% block field_sets %}
+      {% for fieldset in adminform %}
+        {% include "admin/includes/fieldset.html" %}
+      {% endfor %}
+      {% endblock %}
+
+      {% block after_field_sets %}{% endblock %}
+
+      {% block inline_field_sets %}
+      {% for inline_admin_formset in inline_admin_formsets %}
+        {% include inline_admin_formset.opts.template %}
+      {% endfor %}
+      {% endblock %}
+
+      {% block after_related_objects %}{% endblock %}
+
+      {% block submit_buttons_bottom %}{% submit_row %}{% endblock %}
+
+      {% block admin_change_form_document_ready %}
+      <script id="django-admin-form-add-constants"
+              src="{% static 'admin/js/change_form.js' %}"
+              {% if adminform and add %}
+                  data-model-name="{{ opts.model_name }}"
+              {% endif %}
+              async>
+      </script>
+      {% endblock %}
+
+      {# JavaScript for prepopulated fields #}
+      {% prepopulated_fields_js %}
+    </div>
+  </form>
+</div>
+{% endblock %}

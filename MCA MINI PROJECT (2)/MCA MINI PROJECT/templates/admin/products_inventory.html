@@ -1,0 +1,1436 @@
+{% extends 'admin/stitch_base.html' %}
+{% load static %}
+
+{% block title %}Refrigerator Catalog &amp; Stock Management — FridgeSmart Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col w-full">
+  
+  <!-- Page Header Section -->
+  <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-lg mb-space-xl">
+    <div class="flex flex-col gap-space-2xs max-w-3xl">
+      <div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+        <span>Enterprise Catalog</span>
+        <span>/</span>
+        <span>Core Inventory</span>
+        <span>/</span>
+        <span class="text-secondary font-semibold">ProductAdmin (v2.4)</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">
+        Refrigerator Catalog &amp; Stock Management
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        Manage product details, pricing, stock, visibility, and up to four product photos.
+      </p>
+    </div>
+
+    <!-- Action Cluster -->
+    <div class="flex flex-wrap items-center gap-space-xs shrink-0">
+      <button onclick="openAddProductModal()" type="button" class="inline-flex items-center gap-2 px-space-lg h-9 bg-primary text-on-primary font-label-md text-label-md rounded-lg shadow-sm hover:opacity-90 transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-headline-sm">add_circle</span>
+        Add New Refrigerator
+      </button>
+      <button onclick="openAddBrandModal()" type="button" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg shadow-sm transition-all border border-slate-200 cursor-pointer">
+        <span class="material-symbols-outlined text-headline-sm text-secondary">verified</span>
+        New Brand
+      </button>
+      <button onclick="openAddCategoryModal()" type="button" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg shadow-sm transition-all border border-slate-200 cursor-pointer">
+        <span class="material-symbols-outlined text-headline-sm text-secondary">category</span>
+        New Category
+      </button>
+      <a href="/admin/core/product/add/" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md rounded-lg shadow-sm transition-all border border-slate-200">
+        <span class="material-symbols-outlined text-headline-sm text-slate-500">tune</span>
+        Standard Django Form
+      </a>
+    </div>
+  </div>
+
+  <!-- Operational KPI Strip (5 Bento Cards) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md mb-space-xl">
+    <!-- Total Models -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Total Models</span>
+        <span class="p-1 rounded-md bg-surface-container text-on-surface">
+          <span class="material-symbols-outlined text-headline-sm">kitchen</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-surface font-bold">{{ total_models }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant">All catalog SKUs</span>
+      </div>
+      <div class="mt-space-xs flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant">
+        <span>Verified technical specs</span>
+      </div>
+    </div>
+
+    <!-- In Stock -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">In Stock</span>
+        <span class="p-1 rounded-md bg-tertiary-fixed/30 text-on-tertiary-container">
+          <span class="material-symbols-outlined text-headline-sm">check_circle</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-surface font-bold">{{ in_stock_count }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">&gt; 5 units</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-tertiary-container flex items-center gap-1 font-semibold">
+        <span class="material-symbols-outlined text-sm">trending_up</span> Ready for dispatch
+      </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Low Stock Alert</span>
+        <span class="p-1 rounded-md bg-secondary-fixed/40 text-on-secondary-fixed-variant">
+          <span class="material-symbols-outlined text-headline-sm">warning</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-surface font-bold">{{ low_stock_count }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold">1–5 units</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-secondary flex items-center gap-1 font-medium">
+        <span>Re-order triggers active</span>
+      </div>
+    </div>
+
+    <!-- Out of Stock -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Out of Stock</span>
+        <span class="p-1 rounded-md bg-error-container text-on-error-container">
+          <span class="material-symbols-outlined text-headline-sm">block</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-error font-bold">{{ out_of_stock_count }}</span>
+        <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-bold">0 units</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-error flex items-center gap-1 font-medium">
+        <span>Requires supplier PO</span>
+      </div>
+    </div>
+
+    <!-- Total Asset Value -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Catalog Asset Value</span>
+        <span class="p-1 rounded-md bg-surface-container text-on-surface">
+          <span class="material-symbols-outlined text-headline-sm">account_balance_wallet</span>
+        </span>
+      </div>
+      <div class="mt-space-sm flex items-baseline justify-between">
+        <span class="font-data-metric text-data-metric text-on-surface font-bold">₹{{ total_asset_value|floatformat:0 }}</span>
+      </div>
+      <div class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">
+        <span>Current warehouse value</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Control Toolbar -->
+  <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-lg flex flex-col gap-space-sm">
+    <form method="get" action="{% url 'admin_products' %}" class="grid grid-cols-1 lg:grid-cols-12 gap-space-sm items-center">
+      <!-- Search input -->
+      <div class="lg:col-span-4 relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-headline-sm text-on-surface-variant">search</span>
+        <input class="w-full h-10 pl-9 pr-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all" 
+               placeholder="Search model, brand, capacity, cooling..." 
+               name="q" 
+               value="{{ q }}"
+               type="text"/>
+      </div>
+
+      <!-- Filters -->
+      <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-space-xs items-center">
+        <!-- Brand -->
+        <select name="brand" onchange="this.form.submit()" class="h-10 px-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary cursor-pointer">
+          <option value="">All Brands</option>
+          {% for b in brands %}
+          <option value="{{ b.name }}" {% if selected_brand == b.name %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+
+        <!-- Category -->
+        <select name="category" onchange="this.form.submit()" class="h-10 px-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary cursor-pointer">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+          <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+
+        <!-- Stock Level -->
+        <select name="stock" onchange="this.form.submit()" class="h-10 px-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary cursor-pointer">
+          <option value="">All Stock Levels</option>
+          <option value="in_stock" {% if selected_stock == 'in_stock' %}selected{% endif %}>In Stock (&gt;5)</option>
+          <option value="low" {% if selected_stock == 'low' %}selected{% endif %}>Low Stock (1-5)</option>
+          <option value="out" {% if selected_stock == 'out' %}selected{% endif %}>Out of Stock (0)</option>
+        </select>
+
+        <div class="flex items-center gap-2">
+          <button type="submit" class="h-10 px-3 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm hover:opacity-90 transition-opacity">
+            Apply
+          </button>
+          <a href="{% url 'admin_products' %}" class="h-10 px-3 flex items-center justify-center bg-surface-container-low hover:bg-surface-container rounded-lg font-label-sm text-label-sm text-on-surface-variant transition-colors">
+            Reset
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Main Products Inventory Table -->
+  <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+    <div class="overflow-x-auto w-full">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="h-10 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider select-none">
+            <th class="px-space-md py-space-xs">Product &amp; Model</th>
+            <th class="px-space-md py-space-xs">Brand / Class</th>
+            <th class="px-space-md py-space-xs">Specs &amp; Finish</th>
+            <th class="px-space-md py-space-xs">BEE Efficiency</th>
+            <th class="px-space-md py-space-xs">Kitchen Dimensions</th>
+            <th class="px-space-md py-space-xs text-right">Selling Price (₹)</th>
+            <th class="px-space-md py-space-xs text-right">Stock Level</th>
+            <th class="px-space-md py-space-xs text-center">Gallery</th>
+            <th class="px-space-md py-space-xs text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container-low font-body-md text-body-md">
+          {% for p in products %}
+          <tr class="hover:bg-surface-container-low/60 transition-colors group" id="product-row-{{ p.id }}">
+            
+            <!-- Product & Model -->
+            <td class="px-space-md py-space-md">
+              <div class="flex items-center gap-space-sm min-w-[220px]">
+                {% if p.has_primary_image %}
+                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="w-12 h-12 object-contain rounded-lg bg-surface-container p-1 shrink-0 shadow-xs" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';"/>
+                {% else %}
+                  <img src="{% static 'images/placeholder_refrigerator.jpg' %}" alt="{{ p.name }}" class="w-12 h-12 object-contain rounded-lg bg-surface-container p-1 shrink-0 shadow-xs"/>
+                {% endif %}
+                <div class="flex flex-col min-w-0">
+                  <span class="font-headline-sm text-headline-sm font-semibold text-on-surface truncate">{{ p.name }}</span>
+                  <span class="font-data-mono text-data-mono text-secondary font-bold">{{ p.model_number }}</span>
+                  {% if p.is_active %}
+                    <span class="text-[10px] font-semibold text-emerald-700">Active · visible to customers</span>
+                  {% else %}
+                    <span class="text-[10px] font-semibold text-amber-700">Inactive · hidden from storefront</span>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+
+            <!-- Brand & Category -->
+            <td class="px-space-md py-space-md whitespace-nowrap">
+              <div class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md font-bold text-on-surface">{{ p.brand.name }}</span>
+                <span class="inline-block px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant w-max">{{ p.category.name }}</span>
+              </div>
+            </td>
+
+            <!-- Specifications -->
+            <td class="px-space-md py-space-md whitespace-nowrap">
+              <div class="flex flex-col text-on-surface font-body-sm text-body-sm leading-tight">
+                <span class="font-semibold">{{ p.capacity_litres }} Litres</span>
+                <span class="text-on-surface-variant">{{ p.get_number_of_doors_display }}</span>
+                <span class="text-on-surface-variant/80 text-xs">{{ p.color|default:"Metallic Finish" }}</span>
+              </div>
+            </td>
+
+            <!-- BEE Rating -->
+            <td class="px-space-md py-space-md whitespace-nowrap">
+              <div class="flex flex-col gap-1">
+                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold w-max">
+                  <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+                  {{ p.energy_rating }} Star
+                </div>
+                <span class="font-data-mono text-data-mono text-on-surface-variant">{{ p.annual_energy_consumption }} kWh / yr</span>
+              </div>
+            </td>
+
+            <!-- Kitchen Fit Dimensions -->
+            <td class="px-space-md py-space-md whitespace-nowrap font-data-mono text-data-mono">
+              <div class="flex flex-col text-on-surface leading-tight text-xs">
+                <span>W: <strong class="text-on-surface">{{ p.width_cm }}</strong> cm</span>
+                <span>H: <strong class="text-on-surface">{{ p.height_cm }}</strong> cm</span>
+                <span class="text-on-surface-variant">D: {{ p.depth_cm }} cm</span>
+              </div>
+            </td>
+
+            <!-- Inline Editable Price -->
+            <td class="px-space-md py-space-md text-right whitespace-nowrap">
+              <div class="flex flex-col items-end gap-1">
+                <form method="post" action="{% url 'admin_update_product_stock' %}" class="inline-flex items-center gap-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <div class="relative w-28">
+                    <span class="absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant font-data-mono text-xs">₹</span>
+                    <input class="w-full h-8 pl-5 pr-2 text-right bg-surface-container-low focus:bg-surface-container-lowest rounded font-data-mono text-data-mono font-bold text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary transition-all" 
+                           type="text" 
+                           name="price" 
+                           value="{{ p.price|floatformat:0 }}"/>
+                  </div>
+                  <button type="submit" title="Save Price" class="p-1 rounded hover:bg-surface-container text-secondary">
+                    <span class="material-symbols-outlined text-sm">check</span>
+                  </button>
+                </form>
+                {% if p.original_price and p.original_price > p.price %}
+                <span class="text-xs text-on-surface-variant line-through">₹{{ p.original_price|floatformat:0 }}</span>
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- Inline Editable Stock Quantity -->
+            <td class="px-space-md py-space-md text-right whitespace-nowrap">
+              <div class="flex flex-col items-end gap-1">
+                <form method="post" action="{% url 'admin_update_product_stock' %}" class="inline-flex items-center gap-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <input class="w-16 h-8 text-center bg-surface-container-low focus:bg-surface-container-lowest rounded font-data-mono text-data-mono font-bold text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary transition-all" 
+                         min="0" 
+                         type="number" 
+                         name="stock" 
+                         value="{{ p.stock_quantity }}"/>
+                  <button type="submit" title="Save Stock" class="p-1 rounded hover:bg-surface-container text-secondary">
+                    <span class="material-symbols-outlined text-sm">check</span>
+                  </button>
+                </form>
+
+                {% if p.stock_quantity == 0 %}
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-error"></span> Out of Stock
+                  </span>
+                {% elif p.stock_quantity <= 5 %}
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Low ({{ p.stock_quantity }} left)
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-fixed"></span> In Stock
+                  </span>
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- Real Photos Coverage Status -->
+            <td class="px-space-md py-space-md text-center whitespace-nowrap">
+              <div class="inline-flex flex-col items-center">
+                {% if p.total_photos_count == 0 %}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-label-sm text-xs font-semibold">
+                    <span class="material-symbols-outlined text-xs">hide_image</span> 0 Photos
+                  </span>
+                  <span class="text-slate-400 font-body-sm text-[11px] mt-0.5">None uploaded</span>
+                {% elif p.total_photos_count == 1 %}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 font-label-sm text-xs font-bold border border-sky-200">
+                    <span class="material-symbols-outlined text-xs">photo_camera</span> 1 Photo
+                  </span>
+                  <span class="text-slate-500 font-body-sm text-[11px] mt-0.5">{% if p.has_primary_image %}Primary only{% else %}Gallery only{% endif %}</span>
+                {% else %}
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full {% if p.total_photos_count > 4 %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %} font-label-sm text-xs font-bold border">
+                    <span class="material-symbols-outlined text-xs">photo_library</span> {{ p.total_photos_count }} / 4 Photos
+                  </span>
+                  <span class="text-slate-500 font-body-sm text-[11px] mt-0.5">Primary + gallery</span>
+                  {% if p.total_photos_count > 4 %}<span class="text-amber-700 font-body-sm text-[11px] mt-0.5">Remove excess photos</span>{% endif %}
+                {% endif %}
+              </div>
+            </td>
+
+            <!-- Actions -->
+            <td class="px-space-md py-space-md text-right whitespace-nowrap">
+              <script id="prod-data-{{ p.id }}" type="application/json">
+              {
+                "id": {{ p.id }},
+                "name": "{{ p.name|escapejs }}",
+                "brand": "{{ p.brand.id }}",
+                "category": "{{ p.category.id }}",
+                "model_number": "{{ p.model_number|escapejs }}",
+                "price": "{{ p.price|floatformat:2 }}",
+                "original_price": "{{ p.original_price|default_if_none:''|floatformat:2 }}",
+                "stock_quantity": {{ p.stock_quantity }},
+                "capacity_litres": {{ p.capacity_litres }},
+                "energy_rating": {{ p.energy_rating }},
+                "number_of_doors": {{ p.number_of_doors }},
+                "cooling_technology": "{{ p.cooling_technology|escapejs }}",
+                "color": "{{ p.color|escapejs }}",
+                "width_cm": "{{ p.width_cm }}",
+                "height_cm": "{{ p.height_cm }}",
+                "depth_cm": "{{ p.depth_cm }}",
+                "annual_energy_consumption": {{ p.annual_energy_consumption }},
+                "product_warranty": "{{ p.product_warranty|escapejs }}",
+                "compressor_warranty": "{{ p.compressor_warranty|escapejs }}",
+                "description": "{{ p.description|escapejs }}",
+                "is_active": {% if p.is_active %}true{% else %}false{% endif %},
+                "image_url": "{% if p.has_primary_image %}{{ p.image.url }}{% endif %}",
+                "gallery_images": [
+                  {% for img in p.gallery_images.all %}
+                  {
+                    "id": {{ img.id }},
+                    "url": "{% if img.file_exists %}{{ img.image.url }}{% endif %}",
+                    "type_display": "{{ img.get_image_type_display|escapejs }}",
+                    "display_order": {{ img.display_order }}
+                  }{% if not forloop.last %},{% endif %}
+                  {% endfor %}
+                ]
+              }
+              </script>
+              <div class="inline-flex items-center gap-1">
+                <button class="p-1.5 rounded-lg bg-surface-container hover:bg-secondary hover:text-on-secondary text-on-surface-variant transition-colors cursor-pointer" 
+                        onclick="openProductDrawer('{{ p.id }}', '{{ p.model_number }}', '{{ p.name|escapejs }}', '{{ p.brand.name|escapejs }}', '{{ p.width_cm }}', '{{ p.height_cm }}', '{{ p.depth_cm }}', '{{ p.stock_quantity }}', {% if p.is_active %}true{% else %}false{% endif %})" 
+                        title="Quick Inspector Drawer" 
+                        type="button">
+                  <span class="material-symbols-outlined text-headline-sm">visibility</span>
+                </button>
+                <button class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 transition-colors cursor-pointer" 
+                        onclick="triggerEditModal({{ p.id }})" 
+                        title="Edit Refrigerator Specifications" 
+                        type="button">
+                  <span class="material-symbols-outlined text-headline-sm">edit</span>
+                </button>
+                <form action="{% url 'admin_set_product_status' %}" method="post" onsubmit="return confirm('Change this product status? Existing order details will remain unchanged.');">
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <input type="hidden" name="is_active" value="{% if p.is_active %}false{% else %}true{% endif %}">
+                  <button class="p-1.5 rounded-lg {% if p.is_active %}bg-amber-50 hover:bg-amber-600 text-amber-700{% else %}bg-emerald-50 hover:bg-emerald-600 text-emerald-700{% endif %} hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1" 
+                          title="{% if p.is_active %}Deactivate refrigerator{% else %}Activate refrigerator{% endif %}" 
+                          type="submit">
+                    <span class="material-symbols-outlined text-headline-sm">{% if p.is_active %}visibility_off{% else %}visibility{% endif %}</span>
+                    <span class="text-xs font-semibold">{% if p.is_active %}Deactivate{% else %}Activate{% endif %}</span>
+                  </button>
+                </form>
+                <a href="{% url 'core:product_detail' p.id %}" target="_blank" class="p-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors" title="View Storefront PDP">
+                  <span class="material-symbols-outlined text-headline-sm">open_in_new</span>
+                </a>
+              </div>
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="p-8 text-center text-on-surface-variant">
+              No refrigerators found matching the selected filter criteria.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table Footer -->
+    <div class="px-space-lg py-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+        <span>Displaying <strong class="text-on-surface font-semibold">{{ products.count }}</strong> Active Refrigerator Models</span>
+      </div>
+      <div class="text-xs text-on-surface-variant">
+        FridgeSmart Inventory Engine &bull; Auto-synced with SQLite
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================== -->
+<!-- SIDE INSPECTOR DRAWER (Overlay)                                -->
+<!-- ============================================================== -->
+<div class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-xs z-50 transition-opacity opacity-0 pointer-events-none duration-300" id="inspectorBackdrop" onclick="closeProductDrawer()">
+  <div class="absolute right-0 top-0 h-full w-full max-w-lg bg-surface-container-lowest shadow-2xl transition-transform translate-x-full duration-300 flex flex-col justify-between overflow-hidden" id="inspectorDrawer" onclick="event.stopPropagation()">
+    
+    <!-- Drawer Header -->
+    <div class="p-space-lg bg-surface-container-low flex items-center justify-between gap-space-md border-b border-surface-container">
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-data-mono text-data-mono font-bold" id="drawerSkuTag">GL-T382VPZX</span>
+          <span class="font-label-sm text-label-sm text-on-tertiary-container flex items-center gap-1 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span> Verified Appliance
+          </span>
+        </div>
+        <h2 class="font-headline-md text-headline-md font-bold text-on-surface mt-1 truncate" id="drawerModelTitle">
+          Refrigerator Model
+        </h2>
+      </div>
+      <button class="p-2 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface-variant transition-colors" onclick="closeProductDrawer()" type="button">
+        <span class="material-symbols-outlined text-headline-sm">close</span>
+      </button>
+    </div>
+
+    <!-- Drawer Content Scrollable -->
+    <div class="p-space-lg overflow-y-auto flex-1 space-y-space-lg">
+      
+      <!-- Dynamic Real Photos Audit -->
+      <div class="flex flex-col gap-space-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider">Product Photographs</h3>
+          <span class="font-data-mono text-data-mono text-secondary font-semibold" id="drawerPhotosCountBadge">0 Photos</span>
+        </div>
+        <div id="drawerGalleryGrid" class="grid grid-cols-3 gap-2 text-center text-xs">
+          <!-- Populated dynamically with actual uploaded photos -->
+        </div>
+        <div id="drawerNoPhotosMsg" class="hidden p-3 rounded-lg bg-surface-container-low text-center text-xs text-on-surface-variant">
+          No photos uploaded for this refrigerator yet.
+        </div>
+      </div>
+
+      <!-- Kitchen Fit & Cabinetry Clearance Tool -->
+      <div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm border border-surface-container">
+        <div class="flex items-center justify-between">
+          <h3 class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider flex items-center gap-1">
+            <span class="material-symbols-outlined text-secondary text-sm">architecture</span>
+            Kitchen Fit Compatibility
+          </h3>
+          <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">Standard Modular Clearance</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 bg-surface-container-lowest rounded-lg">
+            <span class="font-body-sm text-body-sm text-on-surface-variant block">Width</span>
+            <span class="font-data-mono text-data-mono text-base font-bold text-on-surface" id="drawerWidth">60.0 cm</span>
+            <span class="font-body-sm text-body-sm text-xs text-on-surface-variant block">+5cm Side Gap</span>
+          </div>
+          <div class="p-2 bg-surface-container-lowest rounded-lg">
+            <span class="font-body-sm text-body-sm text-on-surface-variant block">Height</span>
+            <span class="font-data-mono text-data-mono text-base font-bold text-on-surface" id="drawerHeight">168.0 cm</span>
+            <span class="font-body-sm text-body-sm text-xs text-on-surface-variant block">+10cm Top Vent</span>
+          </div>
+          <div class="p-2 bg-surface-container-lowest rounded-lg">
+            <span class="font-body-sm text-body-sm text-on-surface-variant block">Depth</span>
+            <span class="font-data-mono text-data-mono text-base font-bold text-on-surface" id="drawerDepth">68.0 cm</span>
+            <span class="font-body-sm text-body-sm text-xs text-on-surface-variant block">Door Swing Clear</span>
+          </div>
+        </div>
+        <div class="space-y-1 text-on-surface font-body-sm text-body-sm pt-1">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-on-tertiary-container text-sm">check</span>
+            <span>Fits standard elevator &amp; 30-inch staircase corridors</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-on-tertiary-container text-sm">check</span>
+            <span>90-degree door swing clearance verified</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Inventory Depots Ledger -->
+      <div class="flex flex-col gap-space-xs">
+        <h3 class="font-label-md text-label-md font-bold text-on-surface uppercase tracking-wider">Depot Inventory Ledger</h3>
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm border border-surface-container">
+          <div class="flex justify-between items-center pb-2 border-b border-surface-container">
+            <div>
+              <span class="font-body-sm text-body-sm font-semibold text-on-surface block">Central North Hub (Delhi NCR)</span>
+              <span class="font-data-mono text-data-mono text-xs text-on-surface-variant">Depot Rack B4-Z12</span>
+            </div>
+            <span class="font-data-mono text-data-mono font-bold text-on-surface" id="drawerStockCount">10 Units</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <div>
+              <span class="font-body-sm text-body-sm font-semibold text-on-surface block">South Logistics DC (Bengaluru)</span>
+              <span class="font-data-mono text-data-mono text-xs text-secondary font-semibold">Active Restock PO</span>
+            </div>
+            <span class="font-data-mono text-data-mono font-bold text-secondary">+12 Units</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Drawer Footer Action Bar -->
+    <div class="p-space-lg bg-surface-container-low flex flex-wrap items-center justify-between gap-space-sm border-t border-surface-container">
+      <div class="flex items-center gap-2">
+        <button class="px-space-md h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors cursor-pointer" onclick="closeProductDrawer()" type="button">
+          Dismiss
+        </button>
+        <form id="drawerStatusForm" action="{% url 'admin_set_product_status' %}" method="post" onsubmit="return confirm('Change this product status? Existing order details will remain unchanged.');">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" id="drawerStatusProductId">
+          <input type="hidden" name="is_active" id="drawerStatusValue">
+          <button id="drawerStatusButton" class="px-space-md h-9 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-700 rounded-lg font-label-md text-label-md flex items-center transition-colors cursor-pointer" type="submit">
+            <span class="material-symbols-outlined text-sm mr-1">visibility_off</span> Deactivate
+          </button>
+        </form>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-space-md h-9 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-label-md text-label-md flex items-center transition-colors cursor-pointer" onclick="triggerEditFromDrawer()" type="button">
+          <span class="material-symbols-outlined text-sm mr-1">edit</span> Quick Edit
+        </button>
+        <a id="drawerEditLink" href="/admin/core/" class="px-space-md h-9 bg-surface-container hover:bg-surface-container-high text-slate-700 rounded-lg font-label-md text-label-md flex items-center transition-colors border border-slate-300">
+          <span class="material-symbols-outlined text-sm mr-1">tune</span> Full Django Form
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentDrawerProduct = {};
+
+  function openProductDrawer(id, sku, name, brand, width, height, depth, stock, isActive) {
+    const backdrop = document.getElementById('inspectorBackdrop');
+    const drawer = document.getElementById('inspectorDrawer');
+
+    currentDrawerProduct = {
+      id: id,
+      sku: sku,
+      name: name,
+      brand: brand,
+      width: width,
+      height: height,
+      depth: depth,
+      stock: stock,
+      isActive: isActive
+    };
+
+    document.getElementById('drawerStatusProductId').value = id;
+    document.getElementById('drawerStatusValue').value = isActive ? 'false' : 'true';
+    const statusButton = document.getElementById('drawerStatusButton');
+    statusButton.className = isActive
+      ? 'px-space-md h-9 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-700 rounded-lg font-label-md text-label-md flex items-center transition-colors cursor-pointer'
+      : 'px-space-md h-9 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 rounded-lg font-label-md text-label-md flex items-center transition-colors cursor-pointer';
+    statusButton.innerHTML = isActive
+      ? '<span class="material-symbols-outlined text-sm mr-1">visibility_off</span> Deactivate'
+      : '<span class="material-symbols-outlined text-sm mr-1">visibility</span> Activate';
+
+    document.getElementById('drawerSkuTag').textContent = sku;
+    document.getElementById('drawerModelTitle').textContent = brand + ' ' + name;
+    document.getElementById('drawerWidth').textContent = width + ' cm';
+    document.getElementById('drawerHeight').textContent = height + ' cm';
+    document.getElementById('drawerDepth').textContent = depth + ' cm';
+    document.getElementById('drawerStockCount').textContent = stock + ' Units Available';
+    const editLink = document.getElementById('drawerEditLink');
+    if (editLink && id) {
+      editLink.href = '/admin/core/product/' + id + '/change/';
+    }
+
+    // Populate dynamic real photos in drawer
+    const scriptEl = document.getElementById('prod-data-' + id);
+    const grid = document.getElementById('drawerGalleryGrid');
+    const noMsg = document.getElementById('drawerNoPhotosMsg');
+    const countBadge = document.getElementById('drawerPhotosCountBadge');
+    if (grid) grid.innerHTML = '';
+
+    if (scriptEl && grid) {
+      try {
+        const prodData = JSON.parse(scriptEl.textContent);
+        let totalCount = 0;
+
+        // 1. Primary photo
+        if (prodData.image_url) {
+          totalCount++;
+          const primDiv = document.createElement('div');
+          primDiv.className = 'p-2 rounded-lg bg-surface-container-low border border-surface-container flex flex-col items-center gap-1 shadow-2xs';
+          primDiv.innerHTML = `
+            <div class="w-14 h-14 rounded bg-white p-1 flex items-center justify-center overflow-hidden border border-slate-200">
+              <img src="${prodData.image_url}" alt="Primary" class="w-full h-full object-contain">
+            </div>
+            <span class="text-[10px] font-bold text-sky-700 truncate max-w-full">Primary</span>
+          `;
+          grid.appendChild(primDiv);
+        }
+
+        // 2. Extra gallery images
+        const gallery = (prodData.gallery_images || []).filter(img => img.url);
+        gallery.forEach(function(img) {
+          totalCount++;
+          const gDiv = document.createElement('div');
+          gDiv.className = 'p-2 rounded-lg bg-surface-container-low border border-surface-container flex flex-col items-center gap-1 shadow-2xs';
+          gDiv.innerHTML = `
+            <div class="w-14 h-14 rounded bg-white p-1 flex items-center justify-center overflow-hidden border border-slate-200">
+              <img src="${img.url}" alt="${img.type_display || 'View'}" class="w-full h-full object-contain">
+            </div>
+            <span class="text-[10px] font-bold text-on-surface truncate max-w-full" title="${img.type_display || 'View'}">${img.type_display || 'Extra View'}</span>
+          `;
+          grid.appendChild(gDiv);
+        });
+
+        if (countBadge) countBadge.textContent = totalCount + ' Photo' + (totalCount === 1 ? '' : 's');
+
+        if (totalCount === 0) {
+          if (noMsg) noMsg.classList.remove('hidden');
+        } else {
+          if (noMsg) noMsg.classList.add('hidden');
+        }
+      } catch(err) {
+        console.error("Error rendering drawer gallery:", err);
+      }
+    }
+
+    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+    backdrop.classList.add('opacity-100');
+    drawer.classList.remove('translate-x-full');
+    drawer.classList.add('translate-x-0');
+  }
+
+  function closeProductDrawer() {
+    const backdrop = document.getElementById('inspectorBackdrop');
+    const drawer = document.getElementById('inspectorDrawer');
+
+    backdrop.classList.remove('opacity-100');
+    backdrop.classList.add('opacity-0', 'pointer-events-none');
+    drawer.classList.remove('translate-x-0');
+    drawer.classList.add('translate-x-full');
+  }
+
+  function triggerEditFromDrawer() {
+    if (currentDrawerProduct && currentDrawerProduct.id) {
+      closeProductDrawer();
+      triggerEditModal(currentDrawerProduct.id);
+    }
+  }
+
+  function triggerEditModal(id) {
+    const scriptEl = document.getElementById('prod-data-' + id);
+    if (scriptEl) {
+      try {
+        const data = JSON.parse(scriptEl.textContent);
+        openEditProductModal(data);
+      } catch (err) {
+        console.error("Error parsing product data for edit:", err);
+      }
+    }
+  }
+
+  function openEditProductModal(p) {
+    document.getElementById('edit_product_id').value = p.id || '';
+    document.getElementById('edit_name').value = p.name || '';
+    document.getElementById('edit_model_number').value = p.model_number || '';
+    document.getElementById('edit_brand').value = p.brand || '';
+    document.getElementById('edit_category').value = p.category || '';
+    document.getElementById('edit_price').value = p.price || '';
+    document.getElementById('edit_original_price').value = p.original_price || '';
+    document.getElementById('edit_stock_quantity').value = p.stock_quantity !== undefined ? p.stock_quantity : 10;
+    document.getElementById('edit_capacity_litres').value = p.capacity_litres || '';
+    document.getElementById('edit_energy_rating').value = p.energy_rating || 3;
+    document.getElementById('edit_number_of_doors').value = p.number_of_doors || 2;
+    document.getElementById('edit_cooling_technology').value = p.cooling_technology || '';
+    document.getElementById('edit_color').value = p.color || '';
+    document.getElementById('edit_width_cm').value = p.width_cm || '60.00';
+    document.getElementById('edit_height_cm').value = p.height_cm || '168.00';
+    document.getElementById('edit_depth_cm').value = p.depth_cm || '68.00';
+    document.getElementById('edit_annual_energy_consumption').value = p.annual_energy_consumption || 210;
+    document.getElementById('edit_product_warranty').value = p.product_warranty || '1 Year Comprehensive';
+    document.getElementById('edit_compressor_warranty').value = p.compressor_warranty || '10 Years on Compressor';
+    document.getElementById('edit_description').value = p.description || '';
+    document.getElementById('edit_is_active').checked = !!p.is_active;
+
+    // Handle primary photo preview & clear checkbox
+    const primImg = document.getElementById('edit_primary_img');
+    const primEmpty = document.getElementById('edit_primary_empty');
+    const clearBox = document.getElementById('edit_clear_image_container');
+    const clearCheckbox = document.getElementById('edit_clear_image');
+    if (clearCheckbox) clearCheckbox.checked = false;
+    const fileInput = document.getElementById('edit_image_input');
+    if (fileInput) fileInput.value = '';
+    document.querySelectorAll('#editProductModal input[id^="edit_extra_images_input_"]').forEach(function(input) {
+      input.value = '';
+    });
+
+    if (p.image_url) {
+      primImg.src = p.image_url;
+      primImg.classList.remove('hidden');
+      primEmpty.classList.add('hidden');
+      clearBox.classList.remove('hidden');
+    } else {
+      primImg.src = '';
+      primImg.classList.add('hidden');
+      primEmpty.classList.remove('hidden');
+      clearBox.classList.add('hidden');
+    }
+
+    // Handle extra gallery images list
+    const galleryList = document.getElementById('edit_gallery_list');
+    const noGalleryMsg = document.getElementById('edit_no_gallery_msg');
+    const galleryCount = document.getElementById('edit_gallery_count');
+    if (galleryList) galleryList.innerHTML = '';
+
+    const imgs = p.gallery_images || [];
+    const realImages = imgs.filter(img => img.url);
+    if (galleryCount) galleryCount.textContent = realImages.length;
+    const editForm = document.querySelector('#editProductModal form');
+    if (editForm) {
+      editForm.dataset.photoCount = (p.image_url ? 1 : 0) + realImages.length;
+      editForm.dataset.hasPrimaryImage = p.image_url ? 'true' : 'false';
+    }
+
+    if (imgs.length > 0 && galleryList) {
+      if (noGalleryMsg) noGalleryMsg.classList.add('hidden');
+      imgs.forEach(function(img) {
+        const item = document.createElement('div');
+        item.className = 'relative p-2 rounded-lg bg-white border border-slate-200 flex flex-col items-center gap-1 text-center shadow-xs group';
+        item.id = 'gallery-card-' + img.id;
+        item.innerHTML = `
+          <div class="w-14 h-14 bg-slate-50 rounded p-1 flex items-center justify-center overflow-hidden">
+            ${img.url ? '<img src="' + img.url + '" alt="' + (img.type_display || 'View') + '" class="w-full h-full object-contain">' : '<span class="text-[9px] text-rose-600 font-semibold">File missing</span>'}
+          </div>
+          <span class="text-[10px] font-bold text-slate-700 truncate max-w-full" title="${img.type_display}">${img.type_display || 'Gallery View'}</span>
+          <div class="flex items-center gap-1.5 mt-1">
+            <label class="inline-flex items-center gap-1 text-[11px] text-rose-600 font-semibold cursor-pointer">
+              <input type="checkbox" name="delete_gallery_ids" value="${img.id}" data-real-image="${img.url ? 'true' : 'false'}" onchange="validateEditProductPhotos()" class="w-3.5 h-3.5 text-rose-600 rounded border-slate-300">
+              Delete
+            </label>
+            <button type="button" onclick="deleteIndividualGalleryImage(${img.id}, ${p.id})" class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded border border-rose-200 transition-colors" title="Delete Now">
+              &times;
+            </button>
+          </div>
+        `;
+        galleryList.appendChild(item);
+      });
+    } else if (noGalleryMsg) {
+      noGalleryMsg.classList.remove('hidden');
+    }
+
+    const modal = document.getElementById('editProductModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function deleteIndividualGalleryImage(imageId, productId) {
+    if (!confirm('Are you sure you want to delete this gallery picture?')) {
+      return;
+    }
+    const formData = new FormData();
+    formData.append('image_id', imageId);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    formData.append('is_ajax', '1');
+
+    fetch('/admin/delete-product-image/', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.status === 'ok') {
+        const card = document.getElementById('gallery-card-' + imageId);
+        if (card) {
+          card.remove();
+        }
+        // Update product script data so it stays in sync
+        const scriptEl = document.getElementById('prod-data-' + productId);
+        if (scriptEl) {
+          try {
+            const p = JSON.parse(scriptEl.textContent);
+            p.gallery_images = (p.gallery_images || []).filter(img => img.id !== imageId);
+            scriptEl.textContent = JSON.stringify(p);
+            const editForm = document.querySelector('#editProductModal form');
+            const realGalleryImages = p.gallery_images.filter(img => img.url);
+            if (editForm) {
+              editForm.dataset.photoCount = (p.image_url ? 1 : 0) + realGalleryImages.length;
+            }
+            const countEl = document.getElementById('edit_gallery_count');
+            if (countEl) countEl.textContent = realGalleryImages.length;
+            if (p.gallery_images.length === 0) {
+              const noMsg = document.getElementById('edit_no_gallery_msg');
+              if (noMsg) noMsg.classList.remove('hidden');
+            } else {
+              const noMsg = document.getElementById('edit_no_gallery_msg');
+              if (noMsg) noMsg.classList.add('hidden');
+            }
+          } catch(e) {
+            console.error('Could not refresh the product photo list after deletion:', e);
+          }
+        }
+      } else {
+        alert('Could not delete image. Please try again.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Error deleting image.');
+    });
+  }
+
+  function closeEditProductModal() {
+    const modal = document.getElementById('editProductModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+
+  function openAddProductModal() {
+    const modal = document.getElementById('addProductModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function closeAddProductModal() {
+    const modal = document.getElementById('addProductModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+
+  function validateAddProductPhotos() {
+    const primary = document.getElementById('add_image_input');
+    const extras = document.querySelectorAll('#addProductModal input[id^="add_extra_images_input_"]');
+    if (!primary || !extras.length) return;
+
+    const extraCount = Array.from(extras).filter(function(input) {
+      return input.files.length > 0;
+    }).length;
+    const total = (primary.files.length ? 1 : 0) + extraCount;
+    if (total > 4) {
+      alert('Choose no more than four product photos, including the primary photo.');
+      extras.forEach(function(input) {
+        input.value = '';
+      });
+    }
+  }
+
+  function validateEditProductPhotos() {
+    const extras = document.querySelectorAll('#editProductModal input[id^="edit_extra_images_input_"]');
+    const form = document.querySelector('#editProductModal form');
+    const primary = document.getElementById('edit_image_input');
+    const clearPrimary = document.getElementById('edit_clear_image');
+    if (!extras.length || !form || !primary) return;
+
+    const extraCount = Array.from(extras).filter(function(input) {
+      return input.files.length > 0;
+    }).length;
+    const hasPrimary = form.dataset.hasPrimaryImage === 'true';
+    const selectedPrimary = primary.files.length > 0;
+    const deleteCount = form.querySelectorAll('input[name="delete_gallery_ids"]:checked[data-real-image="true"]').length;
+    const removedPrimary = clearPrimary && clearPrimary.checked && !selectedPrimary && hasPrimary ? 1 : 0;
+    const currentCount = Number(form.dataset.photoCount || 0) - deleteCount - removedPrimary;
+    const addedCount = extraCount + (selectedPrimary && !hasPrimary ? 1 : 0);
+    const total = currentCount + addedCount;
+
+    if (total > 4 && addedCount > 0) {
+      alert('A refrigerator can have no more than four photos total. Delete existing photos to make room.');
+      extras.forEach(function(input) {
+        input.value = '';
+      });
+    }
+  }
+
+  function openAddBrandModal() {
+    const modal = document.getElementById('addBrandModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function closeAddBrandModal() {
+    const modal = document.getElementById('addBrandModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+
+  function openAddCategoryModal() {
+    const modal = document.getElementById('addCategoryModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function closeAddCategoryModal() {
+    const modal = document.getElementById('addCategoryModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+</script>
+
+<!-- ============================================================== -->
+<!-- QUICK ADD REFRIGERATOR MODAL (ENTERPRISE DIRECT INTAKE)        -->
+<!-- ============================================================== -->
+<div id="addProductModal" style="display: none;" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-8">
+    
+    <!-- Modal Header -->
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+          <span class="material-symbols-outlined text-lg">add_circle</span>
+        </div>
+        <div>
+          <h3 class="font-headline-sm text-base font-extrabold text-slate-900">Add New Refrigerator to Catalog</h3>
+          <p class="text-xs text-slate-500">Register new appliance model, set specifications, and establish depot inventory stock</p>
+        </div>
+      </div>
+      <button onclick="closeAddProductModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1 cursor-pointer">&times;</button>
+    </div>
+
+    <!-- Modal Form -->
+    <form action="{% url 'admin_create_product' %}" method="post" enctype="multipart/form-data" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+      {% csrf_token %}
+
+      <!-- Name & Model Number -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Product Title *</label>
+          <input type="text" name="name" required placeholder="e.g. 340L Frost-Free Double Door Refrigerator" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Unique Model Number *</label>
+          <input type="text" name="model_number" required placeholder="e.g. GL-T382VPZX or RT34C4522S8" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Brand & Category -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Manufacturer Brand *</label>
+          <select name="brand" required class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            {% for b in brands %}
+            <option value="{{ b.id }}">{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Door Form Factor / Category *</label>
+          <select name="category" required class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            {% for c in categories %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Price & MRP -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Selling Price (₹) *</label>
+          <input type="number" step="0.01" name="price" required placeholder="e.g. 34990" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 font-semibold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Original MRP (₹)</label>
+          <input type="number" step="0.01" name="original_price" placeholder="e.g. 42990" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Depot Stock *</label>
+          <input type="number" name="stock_quantity" value="10" min="0" required 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 font-bold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Capacity, Stars, Doors -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Capacity (Litres) *</label>
+          <input type="number" name="capacity_litres" required placeholder="e.g. 340" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">BEE Energy Rating</label>
+          <select name="energy_rating" class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <option value="5">5 Star BEE Rating</option>
+            <option value="4">4 Star BEE Rating</option>
+            <option value="3" selected>3 Star BEE Rating</option>
+            <option value="2">2 Star BEE Rating</option>
+            <option value="1">1 Star BEE Rating</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Number of Doors</label>
+          <select name="number_of_doors" class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <option value="1">1 Door (Single Door)</option>
+            <option value="2" selected>2 Doors (Double Door)</option>
+            <option value="3">3 Doors (Triple Door)</option>
+            <option value="4">4 Doors (French Door)</option>
+            <option value="5">Side-by-Side Multi-Door</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cooling Tech & Color -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cooling Technology</label>
+          <input type="text" name="cooling_technology" value="Inverter Frost Free" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Exterior Finish / Color</label>
+          <input type="text" name="color" value="Shiny Steel" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Primary Photo Upload & Extra Gallery Images -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Primary Product Photograph</label>
+          <input type="file" name="image" id="add_image_input" accept="image/*" onchange="validateAddProductPhotos()"
+                 class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Additional Product Photos (up to 3)</label>
+          <div class="space-y-2">
+            <input type="file" name="extra_images" id="add_extra_images_input_1" accept="image/*" onchange="validateAddProductPhotos()"
+                 class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+            <input type="file" name="extra_images" id="add_extra_images_input_2" accept="image/*" onchange="validateAddProductPhotos()"
+                   class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+            <input type="file" name="extra_images" id="add_extra_images_input_3" accept="image/*" onchange="validateAddProductPhotos()"
+                   class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Add up to 3 extra photos at once. Up to 4 genuine photos total, including the primary photo.</p>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Product Description</label>
+        <textarea name="description" rows="2" placeholder="Key highlights, inverter compressor benefits, smart diagnostics..." 
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeAddProductModal()" class="px-4 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" class="px-5 h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+          Save Refrigerator to Catalog
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- QUICK EDIT REFRIGERATOR MODAL                                  -->
+<!-- ============================================================== -->
+<div id="editProductModal" style="display: none;" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-8">
+    
+    <!-- Modal Header -->
+    <div class="px-6 py-4 bg-sky-50 border-b border-sky-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+          <span class="material-symbols-outlined text-lg">edit</span>
+        </div>
+        <div>
+          <h3 class="font-headline-sm text-base font-extrabold text-slate-900">Edit Refrigerator Specifications</h3>
+          <p class="text-xs text-slate-500">Update specifications, depot inventory, kitchen fit measurements, and status</p>
+        </div>
+      </div>
+      <button onclick="closeEditProductModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1 cursor-pointer">&times;</button>
+    </div>
+
+    <!-- Modal Form -->
+    <form action="{% url 'admin_edit_product' %}" method="post" enctype="multipart/form-data" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+      {% csrf_token %}
+      <input type="hidden" name="product_id" id="edit_product_id">
+
+      <!-- Name & Model Number -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Product Title *</label>
+          <input type="text" name="name" id="edit_name" required 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Model Number *</label>
+          <input type="text" name="model_number" id="edit_model_number" required 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Brand & Category -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Manufacturer Brand *</label>
+          <select name="brand" id="edit_brand" required class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            {% for b in brands %}
+            <option value="{{ b.id }}">{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Door Form Factor / Category *</label>
+          <select name="category" id="edit_category" required class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            {% for c in categories %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Price & MRP -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Selling Price (₹) *</label>
+          <input type="number" step="0.01" name="price" id="edit_price" required 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 font-semibold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Original MRP (₹)</label>
+          <input type="number" step="0.01" name="original_price" id="edit_original_price" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Depot Stock *</label>
+          <input type="number" name="stock_quantity" id="edit_stock_quantity" min="0" required 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 font-bold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Capacity, Stars, Doors -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Capacity (Litres) *</label>
+          <input type="number" name="capacity_litres" id="edit_capacity_litres" required 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">BEE Energy Rating</label>
+          <select name="energy_rating" id="edit_energy_rating" class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <option value="5">5 Star BEE Rating</option>
+            <option value="4">4 Star BEE Rating</option>
+            <option value="3">3 Star BEE Rating</option>
+            <option value="2">2 Star BEE Rating</option>
+            <option value="1">1 Star BEE Rating</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Number of Doors</label>
+          <select name="number_of_doors" id="edit_number_of_doors" class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <option value="1">1 Door (Single Door)</option>
+            <option value="2">2 Doors (Double Door)</option>
+            <option value="3">3 Doors (Triple Door)</option>
+            <option value="4">4 Doors (French Door)</option>
+            <option value="5">Side-by-Side Multi-Door</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dimensions (Width, Height, Depth in cm) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Width (cm)</label>
+          <input type="number" step="0.01" name="width_cm" id="edit_width_cm" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Height (cm)</label>
+          <input type="number" step="0.01" name="height_cm" id="edit_height_cm" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Depth (cm)</label>
+          <input type="number" step="0.01" name="depth_cm" id="edit_depth_cm" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Cooling Tech & Color -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cooling Technology</label>
+          <input type="text" name="cooling_technology" id="edit_cooling_technology" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Exterior Finish / Color</label>
+          <input type="text" name="color" id="edit_color" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Warranties & Energy -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Annual Energy (kWh)</label>
+          <input type="number" name="annual_energy_consumption" id="edit_annual_energy_consumption" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Product Warranty</label>
+          <input type="text" name="product_warranty" id="edit_product_warranty" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Compressor Warranty</label>
+          <input type="text" name="compressor_warranty" id="edit_compressor_warranty" 
+                 class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Photo & Gallery Management Card -->
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base text-sky-600">collections</span>
+            Refrigerator Photographs &amp; Gallery Management
+          </h4>
+          <span class="text-[11px] text-slate-500 font-medium">Add extra views or remove pictures</span>
+        </div>
+
+        <!-- 1. Primary Product Picture -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Primary Product Photograph</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="edit_primary_preview_box" class="w-16 h-16 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-xs">
+              <img id="edit_primary_img" src="" alt="Primary Refrigerator" class="w-full h-full object-contain hidden">
+              <span id="edit_primary_empty" class="text-slate-400 text-xs text-center font-medium">No Image</span>
+            </div>
+            <div class="flex-1 min-w-[200px]">
+              <input type="file" name="image" id="edit_image_input" accept="image/*" onchange="validateEditProductPhotos()"
+                     class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+              <div id="edit_clear_image_container" class="mt-2 hidden">
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 cursor-pointer bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200 hover:bg-rose-100 transition-colors">
+                  <input type="checkbox" name="clear_image" id="edit_clear_image" value="1" onchange="validateEditProductPhotos()" class="w-3.5 h-3.5 text-rose-600 rounded border-rose-300 focus:ring-rose-500">
+                  <span class="material-symbols-outlined text-sm">delete</span>
+                  Delete / Clear Current Primary Picture
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Existing Gallery Pictures (with individual delete) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Extra Gallery Views (<span id="edit_gallery_count">0</span>)
+            </label>
+            <span class="text-[11px] text-slate-500">Select checkboxes to delete or click &times;</span>
+          </div>
+          <div id="edit_gallery_list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Dynamically populated in JavaScript -->
+          </div>
+          <p id="edit_no_gallery_msg" class="text-xs text-slate-400 italic py-2">No extra gallery images uploaded for this refrigerator.</p>
+        </div>
+
+        <!-- 3. Upload Extra Gallery Images -->
+        <div class="pt-2 border-t border-slate-200">
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            Add Product Photos (up to 3)
+          </label>
+          <div class="space-y-2">
+            <input type="file" name="extra_images" id="edit_extra_images_input_1" accept="image/*" onchange="validateEditProductPhotos()"
+                   class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+            <input type="file" name="extra_images" id="edit_extra_images_input_2" accept="image/*" onchange="validateEditProductPhotos()"
+                   class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+            <input type="file" name="extra_images" id="edit_extra_images_input_3" accept="image/*" onchange="validateEditProductPhotos()"
+                   class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Add up to 3 extra photos at once, within the 4-photo total. Delete existing photos to make room.</p>
+        </div>
+      </div>
+
+      <!-- Active Status Toggle -->
+      <div class="pt-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" name="is_active" id="edit_is_active" class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500">
+          <span class="text-sm font-bold text-slate-800">Active (Visible to customers on storefront)</span>
+        </label>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Product Description</label>
+        <textarea name="description" id="edit_description" rows="2" 
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeEditProductModal()" class="px-4 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" class="px-5 h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+          Update Refrigerator
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- QUICK ADD BRAND MODAL                                          -->
+<!-- ============================================================== -->
+<div id="addBrandModal" style="display: none;" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">verified</span>
+        <h3 class="font-bold text-slate-900 text-base">Add New Brand / Manufacturer</h3>
+      </div>
+      <button onclick="closeAddBrandModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1 cursor-pointer">&times;</button>
+    </div>
+    <form action="{% url 'admin_create_brand' %}" method="post" enctype="multipart/form-data" class="p-6 space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Brand Name *</label>
+        <input type="text" name="name" required placeholder="e.g. Panasonic or Hitachi" 
+               class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Brand Description</label>
+        <textarea name="description" rows="2" placeholder="e.g. Japanese precision cooling appliances..." 
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Brand Logo (Optional)</label>
+        <input type="file" name="logo" accept="image/*" 
+               class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-700 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
+      </div>
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeAddBrandModal()" class="px-4 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" class="px-5 h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+          Create Brand
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- QUICK ADD CATEGORY MODAL                                       -->
+<!-- ============================================================== -->
+<div id="addCategoryModal" style="display: none;" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">category</span>
+        <h3 class="font-bold text-slate-900 text-base">Add New Door Category</h3>
+      </div>
+      <button onclick="closeAddCategoryModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none p-1 cursor-pointer">&times;</button>
+    </div>
+    <form action="{% url 'admin_create_category' %}" method="post" class="p-6 space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Category / Form Factor *</label>
+        <input type="text" name="name" required placeholder="e.g. Bottom Mount Freezer or Convertible Multi-Door" 
+               class="w-full h-9 px-3 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Description</label>
+        <textarea name="description" rows="2" placeholder="e.g. Ergonomic layout with freezer compartment at base..." 
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
+      </div>
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeAddCategoryModal()" class="px-4 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" class="px-5 h-9 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+          Create Category
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

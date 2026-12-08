@@ -1,0 +1,441 @@
+{% extends 'admin/stitch_base.html' %}
+{% load static %}
+
+{% block title %}Refrigerator Customer Care &amp; Support Desk — FridgeSmart Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col w-full gap-space-lg">
+  
+  <!-- Header / Operational Overview -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-surface-container">
+    <div class="flex flex-col">
+      <div class="flex items-center gap-space-sm mb-1">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          Level-2 Thermal Support Desk
+        </span>
+        <span class="font-data-mono text-data-mono text-on-surface-variant">Django Admin • SupportTicket Model</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+        Refrigerator Customer Care &amp; Technical Support Desk
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+        Triage, diagnose cooling defects, and resolve after-sales refrigerator tickets.
+      </p>
+    </div>
+
+    <!-- Quick Stats Metric Micro-Cluster -->
+    <div class="flex items-center gap-space-sm self-start md:self-auto">
+      <div class="flex items-center gap-3 bg-surface-container-low px-space-md py-2 rounded-lg border border-surface-container">
+        <div class="w-9 h-9 rounded-lg bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-sm">warning</span>
+        </div>
+        <div>
+          <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant block">Urgent Triages</span>
+          <span class="font-data-metric text-data-metric leading-tight font-bold text-on-surface">{{ urgent_count }} Active</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 bg-surface-container-low px-space-md py-2 rounded-lg border border-surface-container">
+        <div class="w-9 h-9 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-sm">schedule</span>
+        </div>
+        <div>
+          <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant block">Avg Resolution</span>
+          <span class="font-data-metric text-data-metric leading-tight font-bold text-on-surface">4.2h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Defect Taxonomy Filter Bar -->
+  <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-md border border-surface-container">
+    <div class="flex items-center justify-between">
+      <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5 font-semibold">
+        <span class="material-symbols-outlined text-label-md">filter_alt</span>
+        Quick Filter by Defect Taxonomy (core.models.ISSUE_CHOICES)
+      </span>
+      <span class="font-data-mono text-data-mono text-on-surface-variant">{{ tickets.count }} In Queue</span>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 text-nowrap">
+      <a href="?issue=all{% if selected_status %}&status={{ selected_status }}{% endif %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-label-md text-label-md shadow-sm transition-all {% if not selected_issue or selected_issue == 'all' %}bg-primary-container text-on-primary{% else %}bg-surface-container hover:bg-surface-container-high text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm">tune</span>
+        All Issues
+      </a>
+      <a href="?issue=not_cooling{% if selected_status %}&status={{ selected_status }}{% endif %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-label-md text-label-md transition-colors {% if selected_issue == 'not_cooling' %}bg-primary-container text-on-primary{% else %}bg-surface-container hover:bg-surface-container-high text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm text-secondary">ac_unit</span>
+        Not Cooling
+      </a>
+      <a href="?issue=noise{% if selected_status %}&status={{ selected_status }}{% endif %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-label-md text-label-md transition-colors {% if selected_issue == 'noise' %}bg-primary-container text-on-primary{% else %}bg-surface-container hover:bg-surface-container-high text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm text-on-surface-variant">volume_up</span>
+        Compressor Noise
+      </a>
+      <a href="?issue=ice_formation{% if selected_status %}&status={{ selected_status }}{% endif %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-label-md text-label-md transition-colors {% if selected_issue == 'ice_formation' %}bg-primary-container text-on-primary{% else %}bg-surface-container hover:bg-surface-container-high text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm text-secondary">weather_snowy</span>
+        Ice Formation / Defrost
+      </a>
+      <a href="?issue=door_seal{% if selected_status %}&status={{ selected_status }}{% endif %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-label-md text-label-md transition-colors {% if selected_issue == 'door_seal' %}bg-primary-container text-on-primary{% else %}bg-surface-container hover:bg-surface-container-high text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm text-on-surface-variant">meeting_room</span>
+        Door Seal / Gasket
+      </a>
+      <a href="?issue=delivery_damage{% if selected_status %}&status={{ selected_status }}{% endif %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-label-md text-label-md transition-colors {% if selected_issue == 'delivery_damage' %}bg-primary-container text-on-primary{% else %}bg-surface-container hover:bg-surface-container-high text-on-surface{% endif %}">
+        <span class="material-symbols-outlined text-sm text-error">local_shipping</span>
+        Transit Damage
+      </a>
+    </div>
+  </div>
+
+  <!-- Status Tabs Segmented Control -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+    <div class="inline-flex p-1 bg-surface-container rounded-lg self-start border border-surface-container">
+      <a href="?status=all{% if selected_issue %}&issue={{ selected_issue }}{% endif %}" class="px-3.5 py-1.5 rounded-md font-label-md text-label-md transition-all {% if not selected_status or selected_status == 'all' %}bg-surface-container-lowest text-on-surface font-bold shadow-sm{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">
+        All Tickets
+      </a>
+      <a href="?status=Open{% if selected_issue %}&issue={{ selected_issue }}{% endif %}" class="px-3.5 py-1.5 rounded-md font-label-md text-label-md transition-all {% if selected_status == 'Open' %}bg-surface-container-lowest text-on-surface font-bold shadow-sm{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">
+        Open <span class="ml-1 px-1.5 py-0.5 rounded-full bg-error-container text-on-error-container text-xs font-bold">{{ open_count }}</span>
+      </a>
+      <a href="?status=In Progress{% if selected_issue %}&issue={{ selected_issue }}{% endif %}" class="px-3.5 py-1.5 rounded-md font-label-md text-label-md transition-all {% if selected_status == 'In Progress' %}bg-surface-container-lowest text-on-surface font-bold shadow-sm{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">
+        In Progress <span class="ml-1 px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold">{{ in_progress_count }}</span>
+      </a>
+      <a href="?status=Resolved{% if selected_issue %}&issue={{ selected_issue }}{% endif %}" class="px-3.5 py-1.5 rounded-md font-label-md text-label-md transition-all {% if selected_status == 'Resolved' %}bg-surface-container-lowest text-on-surface font-bold shadow-sm{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">
+        Resolved <span class="ml-1 text-on-surface-variant font-data-mono text-xs">{{ resolved_count }}</span>
+      </a>
+      <a href="?status=Closed{% if selected_issue %}&issue={{ selected_issue }}{% endif %}" class="px-3.5 py-1.5 rounded-md font-label-md text-label-md transition-all {% if selected_status == 'Closed' %}bg-surface-container-lowest text-on-surface font-bold shadow-sm{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">
+        Closed <span class="ml-1 text-on-surface-variant font-data-mono text-xs">{{ closed_count }}</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Two-Pane Interactive Workspace Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+    
+    <!-- LEFT PANE: 40% Width (col-span-5) Ticket List -->
+    <div class="lg:col-span-5 flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between px-space-xs">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Inbox Queue ({{ tickets.count }} Tickets)</span>
+        <a href="{% url 'admin_tickets' %}" class="font-label-sm text-label-sm text-secondary hover:text-on-secondary-container flex items-center gap-0.5 transition-colors">
+          <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+        </a>
+      </div>
+
+      <!-- Ticket Cards Scrollable Feed -->
+      <div class="flex flex-col gap-2.5 max-h-[820px] overflow-y-auto pr-0.5">
+        {% for t in tickets %}
+        <a href="?ticket_id={{ t.ticket_id }}{% if selected_issue %}&issue={{ selected_issue }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" 
+           class="relative bg-surface-container-lowest p-space-md rounded-xl transition-all cursor-pointer group border {% if selected_ticket and selected_ticket.id == t.id %}border-secondary shadow-md bg-gradient-to-r from-secondary/5 to-transparent{% else %}border-surface-container hover:shadow-sm{% endif %}">
+          
+          {% if selected_ticket and selected_ticket.id == t.id %}
+          <div class="absolute left-0 top-3 bottom-3 w-1.5 bg-secondary rounded-r-full"></div>
+          {% endif %}
+
+          <div class="flex items-center justify-between gap-2 mb-2 {% if selected_ticket and selected_ticket.id == t.id %}pl-2{% endif %}">
+            <div class="flex items-center gap-1.5">
+              {% if t.status == 'Open' %}
+                <span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-error"></span> Open
+                </span>
+              {% elif t.status == 'In Progress' %}
+                <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                  In Progress
+                </span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+                  {{ t.status }}
+                </span>
+              {% endif %}
+              <span class="font-data-mono text-data-mono text-on-surface font-semibold">#{{ t.ticket_id }}</span>
+            </div>
+            <span class="text-xs text-on-surface-variant font-mono">{{ t.created_at|timesince }} ago</span>
+          </div>
+
+          <div class="{% if selected_ticket and selected_ticket.id == t.id %}pl-2{% endif %}">
+            <h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors line-clamp-1 font-bold">
+              {{ t.subject }}
+            </h2>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-secondary font-label-sm text-label-sm">
+                <span class="material-symbols-outlined text-xs">tune</span> {{ t.get_issue_type_display }}
+              </span>
+              {% if t.product %}
+              <span class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                {{ t.product.name }}
+              </span>
+              {% endif %}
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-2 text-on-surface-variant border-t border-surface-container-low text-xs">
+              <span class="font-semibold text-on-surface">{{ t.user.get_full_name|default:t.user.username }}</span>
+              <span>{{ t.created_at|date:"d M Y" }}</span>
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <div class="p-6 text-center text-on-surface-variant bg-surface-container-lowest rounded-xl border border-surface-container">
+          No support tickets match the current filters.
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: 60% Width (col-span-7) Active Ticket Resolution Console -->
+    <div class="lg:col-span-7 flex flex-col gap-space-md">
+      {% if selected_ticket %}
+      <div class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden border border-surface-container">
+        
+        <!-- Ticket Header Bar -->
+        <div class="p-space-lg bg-surface-container-low flex flex-col gap-space-sm border-b border-surface-container">
+          <div class="flex flex-wrap items-center justify-between gap-space-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-data-mono text-data-mono px-2 py-1 rounded bg-primary-container text-on-primary font-bold">#{{ selected_ticket.ticket_id }}</span>
+              <span class="px-2 py-1 rounded-full {% if selected_ticket.status == 'Open' %}bg-error-container text-on-error-container{% else %}bg-secondary-fixed text-on-secondary-fixed{% endif %} font-label-sm text-label-sm font-bold">
+                {{ selected_ticket.status }}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-on-surface-variant font-data-mono text-xs">
+                Registered: {{ selected_ticket.created_at|date:"d M Y &bull; h:i A" }}
+              </div>
+              <button onclick="openDeleteTicketModal('{{ selected_ticket.ticket_id }}', '{{ selected_ticket.subject|escapejs }}')" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 transition-colors cursor-pointer border border-rose-200">
+                <span class="material-symbols-outlined text-sm">delete</span>
+                Delete
+              </button>
+            </div>
+          </div>
+
+          <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold leading-snug">
+            {{ selected_ticket.subject }}
+          </h2>
+
+          <div class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
+            <span class="inline-flex items-center gap-1 text-secondary font-semibold">
+              <span class="material-symbols-outlined text-sm">ac_unit</span>
+              Category: {{ selected_ticket.get_issue_type_display }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Body Details -->
+        <div class="p-space-lg flex flex-col gap-space-lg">
+          
+          <!-- Linked Context: Customer & Refrigerator Asset -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md p-space-md rounded-xl bg-surface-container-low border border-surface-container">
+            <!-- Customer Context -->
+            <div class="flex items-start gap-space-sm">
+              <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-sm shrink-0">
+                {{ selected_ticket.user.username|slice:":2"|upper }}
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-label-lg text-label-lg font-bold text-on-surface truncate">{{ selected_ticket.user.get_full_name|default:selected_ticket.user.username }}</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">{{ selected_ticket.user.email }}</span>
+                {% if selected_ticket.order %}
+                <div class="mt-1 font-data-mono text-data-mono text-xs text-on-surface-variant">
+                  Linked Order: <strong>#{{ selected_ticket.order.order_id }}</strong>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Linked Appliance Context -->
+            <div class="flex items-start gap-space-sm">
+              <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center font-bold text-lg shrink-0">
+                ❄️
+              </div>
+              <div class="flex flex-col min-w-0">
+                {% if selected_ticket.product %}
+                <span class="font-label-lg text-label-lg font-bold text-on-surface truncate">{{ selected_ticket.product.name }}</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">Model: <strong class="font-mono">{{ selected_ticket.product.model_number }}</strong></span>
+                <span class="text-xs text-on-tertiary-container font-semibold mt-0.5">{{ selected_ticket.product.compressor_warranty }}</span>
+                {% else %}
+                <span class="font-label-lg text-label-lg font-bold text-on-surface">General Support Inquiry</span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">No product tagged</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Complaint Box -->
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">chat</span> Customer Complaint Details
+            </label>
+            <div class="p-space-md rounded-xl bg-surface-container text-on-surface font-body-md text-body-md leading-relaxed border border-surface-container">
+              <p>{{ selected_ticket.description }}</p>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Diagnostic Protocol Checklist -->
+          <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm border border-surface-container">
+            <div class="flex items-center justify-between">
+              <span class="font-label-md text-label-md font-bold text-on-surface flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-secondary">build</span>
+                Technician Step-by-Step Diagnostic Protocol (Airway Flow)
+              </span>
+              <span class="font-data-mono text-data-mono text-secondary font-semibold">2 of 3 Completed</span>
+            </div>
+            
+            <div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+              <div class="bg-secondary h-full rounded-full" style="width: 66%;"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm mt-1">
+              <label class="flex items-start gap-2 p-2.5 rounded-lg bg-surface-container-lowest shadow-xs cursor-pointer">
+                <input type="checkbox" checked class="mt-1 rounded text-secondary focus:ring-secondary"/>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">Defrost Sensor</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Bimetal thermostat verified</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2 p-2.5 rounded-lg bg-surface-container-lowest shadow-xs cursor-pointer">
+                <input type="checkbox" checked class="mt-1 rounded text-secondary focus:ring-secondary"/>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold">Damper Control</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Baffle opening mechanically</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2 p-2.5 rounded-lg bg-surface-container-lowest shadow-xs cursor-pointer">
+                <input type="checkbox" class="mt-1 rounded text-secondary focus:ring-secondary"/>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold text-secondary">Evaporator Fan</span>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Multimeter spin check</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Administrative Response & Resolution Editor Form -->
+          <form method="post" action="{% url 'admin_update_ticket' %}" class="flex flex-col gap-space-md">
+            {% csrf_token %}
+            <input type="hidden" name="ticket_id" value="{{ selected_ticket.ticket_id }}">
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm">bolt</span> One-Click Diagnostic Quick Templates
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="insertTicketTemplate('dispatch')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shadow-xs transition-colors border border-surface-container">
+                  <span class="material-symbols-outlined text-sm text-secondary">handyman</span>
+                  Dispatch Field Technician
+                </button>
+                <button type="button" onclick="insertTicketTemplate('photo')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shadow-xs transition-colors border border-surface-container">
+                  <span class="material-symbols-outlined text-sm text-on-surface-variant">photo_camera</span>
+                  Request Photo/Video of Coil
+                </button>
+                <button type="button" onclick="insertTicketTemplate('gasket')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shadow-xs transition-colors border border-surface-container">
+                  <span class="material-symbols-outlined text-sm text-on-surface-variant">change_circle</span>
+                  Replace Door Gasket
+                </button>
+              </div>
+            </div>
+
+            <!-- Notes / Admin Textarea -->
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label-md text-label-md font-bold text-on-surface flex items-center justify-between" for="admin-response-notes">
+                <span>Admin Response / Internal Diagnostic Notes</span>
+                <span class="font-data-mono text-data-mono text-on-surface-variant font-normal text-xs">Auto-saves to database</span>
+              </label>
+              <textarea name="admin_response" 
+                        id="admin-response-notes" 
+                        rows="4" 
+                        class="w-full p-space-md rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary transition-all border border-surface-container"
+                        placeholder="Enter instructions for customer, assign authorized service engineer, or record physical diagnostic findings...">{{ selected_ticket.admin_response }}</textarea>
+            </div>
+
+            <!-- Status & Action Controls Row -->
+            <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-md border border-surface-container">
+              <div class="flex items-center gap-space-sm">
+                <span class="font-label-md text-label-md font-bold text-on-surface whitespace-nowrap">Transition Ticket Status:</span>
+                <select name="status" class="bg-surface-container-lowest text-on-surface font-label-md text-label-md px-3 py-2 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer border border-surface-container">
+                  <option value="Open" {% if selected_ticket.status == 'Open' %}selected{% endif %}>Open (Unassigned)</option>
+                  <option value="In Progress" {% if selected_ticket.status == 'In Progress' %}selected{% endif %}>In Progress (Diagnostic Underway)</option>
+                  <option value="Resolved" {% if selected_ticket.status == 'Resolved' %}selected{% endif %}>Resolved (Technician Visit Complete)</option>
+                  <option value="Closed" {% if selected_ticket.status == 'Closed' %}selected{% endif %}>Closed (Confirmed)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-sm">send</span>
+                Save &amp; Update Customer
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+      {% else %}
+      <div class="bg-surface-container-lowest rounded-xl p-12 text-center text-on-surface-variant border border-surface-container">
+        Select a ticket from the inbox queue to view diagnostics and respond.
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function insertTicketTemplate(type) {
+    const textarea = document.getElementById('admin-response-notes');
+    if (!textarea) return;
+
+    if (type === 'dispatch') {
+      textarea.value = "Dispatching authorized field technician for on-site thermal diagnostic. An appointment confirmation SMS will be sent with technician contact and GPS tracker. Please keep the refrigerator plugged in for active testing.";
+    } else if (type === 'photo') {
+      textarea.value = "Requesting customer to provide a short 10-second video clip and clear photograph of the freezer rear back-wall panel to assess ice sheet buildup and verify defrost heater activity.";
+    } else if (type === 'gasket') {
+      textarea.value = "Approved complimentary magnetic door gasket seal replacement under standard 1-year product warranty. Courier dispatch scheduled via Express Logistics.";
+    }
+    textarea.focus();
+  }
+
+  function openDeleteTicketModal(ticketId, subject) {
+    document.getElementById('delete_ticket_id').value = ticketId;
+    document.getElementById('delete_ticket_display').textContent = '#' + ticketId + ' (' + subject + ')';
+    const modal = document.getElementById('deleteTicketModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function closeDeleteTicketModal() {
+    const modal = document.getElementById('deleteTicketModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+  }
+</script>
+
+<!-- Delete Ticket Modal -->
+<div id="deleteTicketModal" style="display: none;" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+    <div class="p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-2xl">delete_forever</span>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Delete Support Ticket</h3>
+      <p class="text-sm text-slate-600 mb-4">
+        Are you sure you want to permanently delete ticket <strong id="delete_ticket_display" class="text-slate-900"></strong>?
+      </p>
+      <p class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200 font-semibold mb-6">
+        Warning: This ticket record and associated diagnostic notes will be removed from the system.
+      </p>
+
+      <form action="{% url 'admin_delete_ticket' %}" method="post" class="flex items-center justify-center gap-3">
+        {% csrf_token %}
+        <input type="hidden" name="ticket_id" id="delete_ticket_id">
+        <button type="button" onclick="closeDeleteTicketModal()" class="px-4 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+          No, Cancel
+        </button>
+        <button type="submit" class="px-5 h-9 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+          Yes, Delete Ticket
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

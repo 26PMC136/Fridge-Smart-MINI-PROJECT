@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {{ media }}
+  <script src="{% static 'admin/js/cancel.js' %}" async></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} delete-confirmation{% endblock %}
+
+{% block content_title %}Delete Confirmation{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+  <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+  <div class="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+    {% if perms_lacking %}
+    <div class="px-6 py-4 bg-rose-50 border-b border-rose-200 flex items-center gap-3">
+      <span class="material-symbols-outlined text-rose-600">warning</span>
+      <h2 class="text-lg font-bold text-rose-900">Permission required</h2>
+    </div>
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-slate-700">{% blocktranslate with escaped_object=object %}Deleting the {{ object_name }} '{{ escaped_object }}' would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:{% endblocktranslate %}</p>
+      <ul id="deleted-objects" class="list-disc pl-6 space-y-1 text-sm text-slate-700">{{ perms_lacking|unordered_list }}</ul>
+    </div>
+    {% elif protected %}
+    <div class="px-6 py-4 bg-amber-50 border-b border-amber-200 flex items-center gap-3">
+      <span class="material-symbols-outlined text-amber-600">lock</span>
+      <h2 class="text-lg font-bold text-amber-900">Protected related objects</h2>
+    </div>
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-slate-700">{% blocktranslate with escaped_object=object %}Deleting the {{ object_name }} '{{ escaped_object }}' would require deleting the following protected related objects:{% endblocktranslate %}</p>
+      <ul id="deleted-objects" class="list-disc pl-6 space-y-1 text-sm text-slate-700">{{ protected|unordered_list }}</ul>
+    </div>
+    {% else %}
+    <div class="px-6 py-4 bg-rose-50 border-b border-rose-200 flex items-center gap-3">
+      <span class="material-symbols-outlined text-rose-600">warning</span>
+      <h2 class="text-lg font-bold text-rose-900">Confirm deletion</h2>
+    </div>
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-slate-700">{% blocktranslate with escaped_object=object %}Are you sure you want to delete the {{ object_name }} "{{ escaped_object }}"? All of the following related items will be deleted:{% endblocktranslate %}</p>
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        {% include "admin/includes/object_delete_summary.html" %}
+        <h3 class="mt-3 mb-2 text-sm font-bold text-slate-900">Objects</h3>
+        <div class="max-h-72 overflow-y-auto">
+          <ul id="deleted-objects" class="list-disc pl-6 space-y-1 text-sm text-slate-700">{{ deleted_objects|unordered_list }}</ul>
+        </div>
+      </div>
+      <form method="post" class="flex items-center gap-3 pt-2">
+        {% csrf_token %}
+        <input type="hidden" name="post" value="yes">
+        {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+        {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+        <input type="submit" value="{% translate 'Yes, I’m sure' %}" class="inline-flex items-center px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition-colors border border-rose-700 shadow-sm">
+        <a href="#" class="cancel-link inline-flex items-center px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors border border-slate-300 no-underline">No, take me back</a>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

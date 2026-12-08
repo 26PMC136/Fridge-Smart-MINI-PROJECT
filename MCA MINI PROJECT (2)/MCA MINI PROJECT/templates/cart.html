@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart — FridgeSmart{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+
+    <!-- Page Header & Breadcrumb -->
+    <div class="page-header-simple">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'core:home' %}">Home</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="{% url 'core:catalog' %}">Refrigerators</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">Cart</span>
+        </nav>
+        <h1 class="page-title">Your Refrigerator Cart</h1>
+        <p class="page-subtitle">Review your selected refrigerators and proceed to delivery checkout.</p>
+    </div>
+
+    {% if cart_items %}
+    <div class="cart-layout-grid">
+
+        <!-- Left: Cart Items List -->
+        <div class="cart-items-column">
+            <div class="cart-table-wrapper">
+                <table class="cart-items-table">
+                    <thead>
+                        <tr>
+                            <th class="col-product">Refrigerator Model</th>
+                            <th class="col-price">Unit Price</th>
+                            <th class="col-qty">Quantity</th>
+                            <th class="col-subtotal">Subtotal</th>
+                            <th class="col-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr class="cart-item-row" id="cart-item-{{ item.product.id }}">
+                            <td class="col-product">
+                                <div class="cart-product-cell">
+                                    <a href="{% url 'core:product_detail' item.product.id %}" class="cart-product-img-wrap">
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" onerror="this.onerror=null; this.src='{% static 'images/placeholder_refrigerator.jpg' %}';">
+                                        {% else %}
+                                            <img src="{% static 'images/placeholder_refrigerator.jpg' %}" alt="{{ item.product.name }}">
+                                        {% endif %}
+                                    </a>
+                                    <div class="cart-product-meta">
+                                        <span class="cart-product-brand">{{ item.product.brand.name }}</span>
+                                        <h3 class="cart-product-name">
+                                            <a href="{% url 'core:product_detail' item.product.id %}">{{ item.product.name }}</a>
+                                        </h3>
+                                        <div class="cart-product-tags">
+                                            <span class="badge-spec">{{ item.product.capacity_litres }}L</span>
+                                            <span class="badge-spec">{{ item.product.energy_rating }}★</span>
+                                            <span class="badge-spec">{{ item.product.get_number_of_doors_display }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-price">
+                                <span class="cart-unit-price">₹{{ item.product.price|floatformat:0 }}</span>
+                            </td>
+                            <td class="col-qty">
+                                <form action="{% url 'core:update_cart' item.product.id %}" method="post" class="cart-qty-form">
+                                    {% csrf_token %}
+                                    <div class="qty-stepper-compact">
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.max_stock }}" class="cart-qty-input" onchange="this.form.submit()">
+                                    </div>
+                                    <small class="stock-note">Max: {{ item.max_stock }}</small>
+                                </form>
+                            </td>
+                            <td class="col-subtotal">
+                                <strong class="cart-item-subtotal">₹{{ item.subtotal|floatformat:0 }}</strong>
+                            </td>
+                            <td class="col-action">
+                                <a href="{% url 'core:remove_from_cart' item.product.id %}" class="btn-remove-cart" title="Remove refrigerator">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                    <span>Remove</span>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cart-actions-bottom">
+                <a href="{% url 'core:catalog' %}" class="btn btn-outline-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Continue Shopping</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Right: Order Pricing Summary Box -->
+        <div class="cart-summary-column">
+            <div class="cart-summary-card">
+                <h3 class="summary-card-title">Order Summary</h3>
+                <div class="summary-rows">
+                    <div class="summary-row">
+                        <span>Items Total ({{ cart_count }} units)</span>
+                        <strong>₹{{ total_amount|floatformat:0 }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Standard Delivery & Unboxing</span>
+                        <span class="text-success font-semibold">FREE</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Comprehensive Transit Insurance</span>
+                        <span class="text-success font-semibold">FREE</span>
+                    </div>
+                    <hr class="summary-divider">
+                    <div class="summary-row total-row">
+                        <span class="total-label">Grand Total</span>
+                        <strong class="total-amount">₹{{ total_amount|floatformat:0 }}</strong>
+                    </div>
+                </div>
+
+                <div class="summary-btn-group">
+                    <a href="{% url 'core:checkout' %}" class="btn btn-primary btn-block btn-lg" id="btnProceedCheckout">
+                        <span>Proceed to Checkout</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="summary-trust-badges">
+                    <div class="trust-item">
+                        <span class="trust-icon">🔒</span>
+                        <span>Secure Checkout & Payment</span>
+                    </div>
+                    <div class="trust-item">
+                        <span class="trust-icon">🛡️</span>
+                        <span>Official Brand Warranty Guaranteed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% else %}
+    <!-- Empty Cart Screen -->
+    <div class="empty-cart-card">
+        <div class="empty-cart-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </div>
+        <h2 class="empty-cart-title">Your Refrigerator Cart is Empty</h2>
+        <p class="empty-cart-text">You haven't added any refrigerator to your shopping cart yet. Browse our curated collection of energy-efficient refrigerators.</p>
+        <div class="empty-cart-actions">
+            <a href="{% url 'core:catalog' %}" class="btn btn-primary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Explore Refrigerators</span>
+            </a>
+            <a href="{% url 'core:brands' %}" class="btn btn-outline-secondary btn-lg">
+                <span>Browse Brands</span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

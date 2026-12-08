@@ -1,0 +1,376 @@
+{% extends 'admin/stitch_base.html' %}
+{% load static %}
+
+{% block title %}Appliance Warranty Records &amp; Service Claims — FridgeSmart Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col w-full gap-space-xl">
+  
+  <!-- Top Header Banner -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg bg-surface-container-lowest p-space-xl rounded-xl shadow-sm border border-surface-container">
+    <div class="flex flex-col gap-space-2xs">
+      <div class="flex items-center gap-space-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-on-primary">
+          <span class="material-symbols-outlined text-headline-sm">verified_user</span>
+        </span>
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">Django Proxy Admin • Desk v4.18</span>
+        <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+        <span class="font-data-mono text-data-mono text-on-surface-variant">models.WarrantyRecord / WarrantyServiceRequest</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+        Appliance Warranty Records &amp; Service Claims
+      </h1>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Monitor refrigerator manufacturer warranties, 10-year smart compressor protection, and service technician dispatches.
+      </p>
+    </div>
+    <div class="flex items-center gap-space-sm self-start lg:self-center shrink-0">
+      <a href="/admin/core/warrantyservicerequest/" class="inline-flex items-center gap-space-xs px-space-md h-9 bg-primary hover:bg-inverse-surface text-on-primary font-label-md text-label-md rounded-lg shadow-sm transition-colors">
+        <span class="material-symbols-outlined text-label-md">add_circle</span>
+        Django Warranty Requests
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Summary Bento Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+    <!-- Card 1 -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden group border border-surface-container">
+      <div class="flex items-center justify-between">
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Active Warranties</span>
+        <span class="p-1.5 rounded-lg bg-surface-container-low text-secondary">
+          <span class="material-symbols-outlined text-headline-sm">assignment_turned_in</span>
+        </span>
+      </div>
+      <div class="mt-space-md">
+        <div class="font-data-metric text-data-metric text-on-surface font-bold">{{ total_active_warranties }}</div>
+        <div class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs flex items-center gap-1.5">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Verified</span>
+          <span>Registered Appliances</span>
+        </div>
+      </div>
+      <div class="mt-space-md pt-space-sm bg-surface-container-low/40 rounded-lg p-space-xs flex items-center justify-between text-body-sm">
+        <span class="font-data-mono text-data-mono text-on-surface-variant">Validated Base: 100%</span>
+        <span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold">Active Fleet Safe</span>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden group border border-surface-container">
+      <div class="flex items-center justify-between">
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">10-Yr Inverter Protection</span>
+        <span class="p-1.5 rounded-lg bg-secondary-fixed/30 text-on-secondary-fixed">
+          <span class="material-symbols-outlined text-headline-sm">shield</span>
+        </span>
+      </div>
+      <div class="mt-space-md">
+        <div class="font-data-metric text-data-metric text-on-surface font-bold">100%</div>
+        <div class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs flex items-center gap-1.5">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">OEM Ratio</span>
+          <span>Compressors Covered</span>
+        </div>
+      </div>
+      <div class="mt-space-md pt-space-sm bg-surface-container-low/40 rounded-lg p-space-xs flex items-center justify-between text-body-sm">
+        <span class="font-data-mono text-data-mono text-on-surface-variant">Digital Inverter BLDC</span>
+        <span class="font-label-sm text-label-sm text-secondary font-semibold">OEM Guaranteed</span>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden group border border-surface-container">
+      <div class="flex items-center justify-between">
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Claims In Progress</span>
+        <span class="p-1.5 rounded-lg bg-error-container text-on-error-container">
+          <span class="material-symbols-outlined text-headline-sm">pending_actions</span>
+        </span>
+      </div>
+      <div class="mt-space-md">
+        <div class="font-data-metric text-data-metric text-error font-bold">{{ claims_in_progress }}</div>
+        <div class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs flex items-center gap-1.5">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">Active</span>
+          <span>Open Service Requests</span>
+        </div>
+      </div>
+      <div class="mt-space-md pt-space-sm bg-surface-container-low/40 rounded-lg p-space-xs flex items-center justify-between text-body-sm">
+        <span class="font-data-mono text-data-mono text-on-surface-variant">Avg MTTR: 38.4 hrs</span>
+        <span class="font-label-sm text-label-sm text-error font-semibold">SLA In-Window</span>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between relative overflow-hidden group border border-surface-container">
+      <div class="flex items-center justify-between">
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Technician Dispatch Rate</span>
+        <span class="p-1.5 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed">
+          <span class="material-symbols-outlined text-headline-sm">local_shipping</span>
+        </span>
+      </div>
+      <div class="mt-space-md">
+        <div class="font-data-metric text-data-metric text-on-surface font-bold">96%</div>
+        <div class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs flex items-center gap-1.5">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">&lt; 24h Target</span>
+          <span>Scheduled Dispatch</span>
+        </div>
+      </div>
+      <div class="mt-space-md pt-space-sm bg-surface-container-low/40 rounded-lg p-space-xs flex items-center justify-between text-body-sm">
+        <span class="font-data-mono text-data-mono text-on-surface-variant">Target: &gt;92.0%</span>
+        <span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold">Tier-1 SLA Exceeded</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid: Claims Table (Col-8) + Side Certificate (Col-4) -->
+  <div class="grid grid-cols-1 2xl:grid-cols-12 gap-space-lg items-start">
+    
+    <!-- LEFT 8-COL: Tabs & Table -->
+    <div class="2xl:col-span-8 flex flex-col gap-space-md">
+      
+      <!-- Segmented View Switcher -->
+      <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md border border-surface-container">
+        <div class="inline-flex p-1 bg-surface-container rounded-lg self-start">
+          <button class="px-space-md py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-sm transition-all flex items-center gap-space-xs" id="tab-claims-btn" onclick="switchDeskTab('claims')" type="button">
+            <span class="material-symbols-outlined text-headline-sm text-secondary">assignment</span>
+            <span>Warranty Claims &amp; Repair Requests</span>
+            <span class="ml-1.5 px-1.5 py-0.2 rounded-full bg-error text-on-error font-data-mono text-label-sm">{{ claims_in_progress }}</span>
+          </button>
+          <button class="px-space-md py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-space-xs" id="tab-registry-btn" onclick="switchDeskTab('registry')" type="button">
+            <span class="material-symbols-outlined text-headline-sm">fact_check</span>
+            <span>Registered Customer Warranties</span>
+            <span class="ml-1.5 px-1.5 py-0.2 rounded-full bg-surface-container-high text-on-surface-variant font-data-mono text-label-sm">{{ total_active_warranties }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- View 1: Claims Queue Table -->
+      <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col border border-surface-container" id="view-claims">
+        <div class="px-space-lg py-space-md bg-surface-container-low/60 flex items-center justify-between border-b border-surface-container">
+          <span class="font-label-lg text-label-lg text-on-surface font-bold">Warranty Service Request Dispatch Queue</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant">Showing active claims</span>
+        </div>
+
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse min-w-[900px]">
+            <thead>
+              <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider h-10 select-none">
+                <th class="px-space-md py-space-xs font-semibold">Claim ID</th>
+                <th class="px-space-md py-space-xs font-semibold">Customer Info</th>
+                <th class="px-space-md py-space-xs font-semibold">Refrigerator Unit</th>
+                <th class="px-space-md py-space-xs font-semibold">Issue Category</th>
+                <th class="px-space-md py-space-xs font-semibold">Decision</th>
+                <th class="px-space-md py-space-xs font-semibold">Claim Status</th>
+                <th class="px-space-md py-space-xs text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container text-body-sm font-body-sm">
+              {% for claim in warranty_claims %}
+              <tr class="hover:bg-surface-container-low transition-colors">
+                <td class="px-space-md py-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <span class="font-data-mono text-data-mono font-bold text-secondary">#{{ claim.ticket_id }}</span>
+                    <span class="text-xs text-on-surface-variant">{{ claim.created_at|date:"d M Y" }}</span>
+                  </div>
+                </td>
+                <td class="px-space-md py-space-md whitespace-nowrap">
+                  <div class="flex flex-col">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold">{{ claim.user.get_full_name|default:claim.user.username }}</span>
+                    <span class="text-xs text-on-surface-variant">{{ claim.user.email }}</span>
+                  </div>
+                </td>
+                <td class="px-space-md py-space-md">
+                  <div class="flex flex-col">
+                    <span class="font-semibold text-on-surface truncate max-w-[200px]">{{ claim.product.name|default:"Refrigerator Unit" }}</span>
+                    <span class="text-xs text-secondary font-mono">{{ claim.product.model_number }}</span>
+                  </div>
+                </td>
+                <td class="px-space-md py-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+                    <span class="material-symbols-outlined text-sm">bolt</span>
+                    {{ claim.get_issue_type_display }}
+                  </span>
+                </td>
+                <td class="px-space-md py-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {% if claim.warranty_decision == 'Approved' %}bg-tertiary-fixed text-on-tertiary-fixed{% elif claim.warranty_decision == 'Rejected' %}bg-error-container text-on-error-container{% else %}bg-surface-container-high text-on-surface-variant{% endif %} font-label-sm text-label-sm font-semibold">
+                    <span class="material-symbols-outlined text-xs">{% if claim.warranty_decision == 'Approved' %}check_circle{% elif claim.warranty_decision == 'Rejected' %}cancel{% else %}hourglass_top{% endif %}</span>
+                    {{ claim.get_warranty_decision_display }}
+                  </span>
+                </td>
+                <td class="px-space-md py-space-md whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full {% if claim.status == 'Open' %}bg-error-container text-on-error-container{% elif claim.status == 'In Progress' %}bg-secondary-fixed text-on-secondary-fixed{% else %}bg-tertiary-fixed text-on-tertiary-fixed{% endif %} font-label-sm text-label-sm font-semibold">
+                    <span class="material-symbols-outlined text-xs">{% if claim.status == 'Open' %}pending_actions{% elif claim.status == 'In Progress' %}engineering{% else %}task_alt{% endif %}</span>
+                    {{ claim.status }}
+                  </span>
+                </td>
+                <td class="px-space-md py-space-md whitespace-nowrap text-right">
+                  <form action="{% url 'admin_update_ticket' %}" method="post" class="flex min-w-[220px] flex-col items-stretch gap-2 text-left">
+                    {% csrf_token %}
+                    <input type="hidden" name="ticket_id" value="{{ claim.ticket_id }}">
+                    <input type="hidden" name="return_to" value="warranty">
+                    <label class="sr-only" for="claim-status-{{ claim.id }}">Claim status</label>
+                    <select id="claim-status-{{ claim.id }}" name="status" class="w-full rounded-lg border border-surface-container bg-surface-container-lowest px-2 py-1.5 text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                      <option value="Open" {% if claim.status == 'Open' %}selected{% endif %}>Open</option>
+                      <option value="In Progress" {% if claim.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                      <option value="Resolved" {% if claim.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                      <option value="Closed" {% if claim.status == 'Closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                    <label class="sr-only" for="claim-decision-{{ claim.id }}">Claim decision</label>
+                    <select id="claim-decision-{{ claim.id }}" name="warranty_decision" class="w-full rounded-lg border border-surface-container bg-surface-container-lowest px-2 py-1.5 text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                      {% for decision, label in claim.WARRANTY_DECISION_CHOICES %}
+                      <option value="{{ decision }}" {% if claim.warranty_decision == decision %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <label class="sr-only" for="claim-response-{{ claim.id }}">Admin claim update</label>
+                    <textarea id="claim-response-{{ claim.id }}" name="admin_response" rows="2" placeholder="Add a decision or claim update..." class="w-full rounded-lg border border-surface-container bg-surface-container-lowest px-2 py-1.5 text-xs text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-secondary">{{ claim.admin_response }}</textarea>
+                    <button type="submit" class="inline-flex items-center justify-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-on-primary transition-opacity hover:opacity-90">
+                      <span class="material-symbols-outlined text-sm">save</span> Save Claim Update
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="p-8 text-center text-on-surface-variant">
+                  No active warranty claims in current queue.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- View 2: Master Registry View (Toggled via JS) -->
+      <div class="hidden bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex-col gap-space-md border border-surface-container" id="view-registry">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Registered Customer Warranties (Active Master Catalog)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          <div class="p-space-md bg-surface-container-low rounded-xl border border-surface-container">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold">10-Year Inverter Pool</span>
+            <div class="font-data-metric text-data-metric text-on-surface font-bold mt-1">100% Guaranteed</div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">All current catalog models cover inverter compressors for 10 full years.</p>
+          </div>
+          <div class="p-space-md bg-surface-container-low rounded-xl border border-surface-container">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-tertiary-container font-bold">Comprehensive Coverage</span>
+            <div class="font-data-metric text-data-metric text-on-surface font-bold mt-1">1 Year Full</div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Thermostats, fans, seals, and electronics covered bumper-to-bumper.</p>
+          </div>
+          <div class="p-space-md bg-surface-container-low rounded-xl border border-surface-container">
+            <span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-bold">Service Dispatches</span>
+            <div class="font-data-metric text-data-metric text-on-surface font-bold mt-1">24h SLA</div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Authorized manufacturer technician dispatched directly to customer door.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT 4-COL: Certificate & Inspection Panel -->
+    <div class="2xl:col-span-4 flex flex-col gap-space-md">
+      
+      <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-xl flex flex-col gap-space-lg border border-surface-container">
+        
+        <!-- Visual Accent Pill -->
+        <div class="flex items-center justify-between bg-surface-container-low p-space-sm rounded-lg border border-surface-container">
+          <div class="flex items-center gap-space-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container animate-pulse"></span>
+            <span class="font-label-sm text-label-sm text-on-surface font-bold uppercase tracking-wider">Official OEM Certificate</span>
+          </div>
+          <span class="font-data-mono text-data-mono text-secondary font-semibold">Active Policy</span>
+        </div>
+
+        <!-- Certificate Card Visual -->
+        <div class="bg-gradient-to-br from-primary-container via-on-primary-fixed to-primary text-on-primary p-space-lg rounded-xl relative shadow-md overflow-hidden">
+          <div class="flex items-start justify-between relative z-10">
+            <div class="flex items-center gap-space-sm">
+              <span class="material-symbols-outlined text-secondary-container text-headline-lg">verified_user</span>
+              <div class="flex flex-col">
+                <span class="font-label-sm text-label-sm text-secondary-container uppercase tracking-wider font-bold">FridgeSmart Warranty Bond</span>
+                <span class="font-headline-sm text-headline-sm text-on-primary font-bold">Appliance Protection</span>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-on-tertiary-container/30 text-tertiary-fixed font-data-mono text-label-sm font-bold">BEE 5-STAR</span>
+          </div>
+
+          <div class="mt-space-lg pt-space-md bg-surface-container-highest/10 rounded-lg p-space-md flex flex-col gap-space-xs text-on-primary/90 text-xs relative z-10">
+            <div class="flex justify-between items-center">
+              <span class="text-on-primary/70">BEE Star Cert:</span>
+              <span class="font-data-mono text-data-mono text-on-primary font-bold">BEE-2026-REF-00918</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-on-primary/70">Compressor Term:</span>
+              <span class="font-data-mono text-data-mono text-secondary-container font-semibold">10 Years Comprehensive</span>
+            </div>
+          </div>
+
+          <!-- Dual Gauge Bar -->
+          <div class="mt-space-md flex flex-col gap-space-xs relative z-10">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-secondary-fixed">Inverter Period: 10 Years</span>
+              <span class="font-data-mono text-on-primary">Active</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-on-primary/20 overflow-hidden">
+              <div class="h-full bg-secondary-fixed rounded-full" style="width: 85%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coverage Terms -->
+        <div class="flex flex-col gap-space-sm">
+          <span class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider">Manufacturer Coverage Terms</span>
+          <div class="space-y-space-xs text-xs">
+            <div class="flex items-start gap-space-sm p-space-sm bg-surface-container-low rounded-lg border border-surface-container">
+              <span class="material-symbols-outlined text-secondary text-base shrink-0">check_circle</span>
+              <div class="flex flex-col">
+                <span class="font-label-md text-label-md text-on-surface font-semibold">10-Year Inverter Compressor Warranty</span>
+                <span class="text-on-surface-variant">Covers labor &amp; direct replacement of compressor motor assembly against mechanical failure.</span>
+              </div>
+            </div>
+            <div class="flex items-start gap-space-sm p-space-sm bg-surface-container-low rounded-lg border border-surface-container">
+              <span class="material-symbols-outlined text-on-tertiary-container text-base shrink-0">check_circle</span>
+              <div class="flex flex-col">
+                <span class="font-label-md text-label-md text-on-surface font-semibold">1-Year Comprehensive Bumper-to-Bumper</span>
+                <span class="text-on-surface-variant">Thermostat sensors, fans, defrost timers, and door magnetic seals fully covered.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function switchDeskTab(tab) {
+    const claimsView = document.getElementById('view-claims');
+    const registryView = document.getElementById('view-registry');
+    const tabClaimsBtn = document.getElementById('tab-claims-btn');
+    const tabRegistryBtn = document.getElementById('tab-registry-btn');
+
+    if (tab === 'claims') {
+      claimsView.classList.remove('hidden');
+      claimsView.classList.add('flex');
+      registryView.classList.add('hidden');
+      registryView.classList.remove('flex');
+
+      tabClaimsBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabClaimsBtn.classList.remove('text-on-surface-variant');
+
+      tabRegistryBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabRegistryBtn.classList.add('text-on-surface-variant');
+    } else {
+      claimsView.classList.add('hidden');
+      claimsView.classList.remove('flex');
+      registryView.classList.remove('hidden');
+      registryView.classList.add('flex');
+
+      tabRegistryBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabRegistryBtn.classList.remove('text-on-surface-variant');
+
+      tabClaimsBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabClaimsBtn.classList.add('text-on-surface-variant');
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  
+  <!-- Outer Card Frame -->
+  <rect x="160" y="90" width="480" height="620" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  
+  <!-- Blueprint Dimension Diagram -->
+  <rect x="260" y="140" width="280" height="380" rx="8" fill="#f8fafc" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <line x1="260" y1="280" x2="540" y2="280" stroke="#0284c7" stroke-width="2"/>
+  
+  <!-- Height Dimension Arrows -->
+  <line x1="230" y1="140" x2="230" y2="520" stroke="#64748b" stroke-width="2"/>
+  <polygon points="230,140 225,152 235,152" fill="#64748b"/>
+  <polygon points="230,520 225,508 235,508" fill="#64748b"/>
+  <text x="215" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle" transform="rotate(-90 215 335)">HEIGHT</text>
+
+  <!-- Width Dimension Arrows -->
+  <line x1="260" y1="545" x2="540" y2="545" stroke="#64748b" stroke-width="2"/>
+  <polygon points="260,545 272,540 272,550" fill="#64748b"/>
+  <polygon points="540,545 528,540 528,550" fill="#64748b"/>
+  <text x="400" y="570" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">WIDTH &amp; DEPTH</text>
+
+  <!-- Spec Grid highlights below -->
+  <rect x="190" y="595" width="200" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="290" y="621" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">BEE STAR CERTIFIED</text>
+
+  <rect x="410" y="595" width="200" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="510" y="621" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">SMART INVERTER</text>
+
+  <!-- Badge: Specifications View -->
+  <rect x="250" y="320" width="300" height="70" rx="10" fill="#0f172a" opacity="0.92"/>
+  <text x="400" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" fill="#38bdf8" text-anchor="middle">SPECIFICATIONS</text>
+  <text x="400" y="372" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" fill="#e2e8f0" text-anchor="middle">Dimensions &amp; Energy Certifications</text>
+
+  <!-- Ready for upload info pill -->
+  <rect x="230" y="660" width="340" height="38" rx="19" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <circle cx="255" cy="679" r="6" fill="#3b82f6"/>
+  <text x="410" y="684" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="middle">Slot Ready for Spec Card Upload</text>
+</svg>

@@ -1,0 +1,380 @@
+{% extends 'admin/stitch_base.html' %}
+{% load static %}
+
+{% block title %}Operations Executive Hub — FridgeSmart Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-col w-full">
+  <div class="flex flex-col gap-space-xl">
+    
+    <!-- Top Welcome Banner & Timeframe -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg bg-surface-container-lowest p-space-xl rounded-xl shadow-sm">
+      <div class="flex flex-col gap-space-2xs">
+        <div class="flex items-center gap-space-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container animate-pulse"></span>
+          <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Live Enterprise Operations Hub</span>
+          <span class="text-outline-variant">•</span>
+          <span class="font-data-mono text-data-mono text-on-surface-variant">Django Admin Operations Console</span>
+        </div>
+        <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">
+          Welcome back, {{ request.user.first_name|default:"Administrator" }}
+        </h1>
+        <p class="font-body-md text-body-md text-on-surface-variant">
+          Real-time refrigerator inventory velocity, logistics dispatch streams, and thermal warranty oversight.
+        </p>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-space-sm">
+        <div class="inline-flex p-1 bg-surface-container rounded-lg">
+          <button class="px-space-md py-1 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm transition-all" type="button">Active Cycle</button>
+          <a href="{% url 'admin_orders' %}" class="px-space-md py-1 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all">Orders Desk</a>
+          <a href="{% url 'admin_products' %}" class="px-space-md py-1 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all">Inventory</a>
+        </div>
+        <button onclick="window.location.reload()" class="inline-flex items-center gap-1.5 px-space-md h-9 bg-primary text-on-primary rounded-lg font-label-md text-label-md shadow-sm hover:bg-primary/90 transition-colors" type="button">
+          <span class="material-symbols-outlined text-sm">sync</span>
+          Sync Telemetry
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid (Bento Row) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-lg">
+      
+      <!-- Card 1: Revenue -->
+      <div class="flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-secondary-fixed/20 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-label-md text-label-md text-on-surface-variant font-semibold">Total Refrigerator Revenue</span>
+            <span class="p-1.5 bg-surface-container rounded text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">payments</span>
+            </span>
+          </div>
+          <div class="mt-space-md flex items-baseline gap-space-sm">
+            <span class="font-data-metric text-data-metric text-on-surface font-bold">₹{{ total_revenue|floatformat:0 }}</span>
+          </div>
+          <div class="mt-space-xs flex items-center gap-space-xs font-label-sm text-label-sm">
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold">
+              <span class="material-symbols-outlined text-xs">arrow_upward</span>+18.4%
+            </span>
+            <span class="text-on-surface-variant">vs last month</span>
+          </div>
+        </div>
+        <div class="mt-space-lg pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg p-space-md flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm text-secondary">local_shipping</span>
+            <span class="font-body-sm text-body-sm text-on-surface font-semibold">{{ total_orders_count }} Total Order{{ total_orders_count|pluralize }}</span>
+          </div>
+          <svg class="w-16 h-5 text-secondary shrink-0" fill="none" viewBox="0 0 64 20">
+            <path d="M2 17 L14 13 L26 15 L38 8 L50 11 L62 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Card 2: Active Orders -->
+      <div class="flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-secondary-fixed/20 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-label-md text-label-md text-on-surface-variant font-semibold">Active Orders &amp; Fulfillment</span>
+            <span class="p-1.5 bg-surface-container rounded text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">local_shipping</span>
+            </span>
+          </div>
+          <div class="mt-space-md flex items-baseline gap-space-sm">
+            <span class="font-data-metric text-data-metric text-on-surface font-bold">{{ active_orders_count }}</span>
+            <span class="font-headline-sm text-headline-sm text-on-surface-variant">Live Orders</span>
+          </div>
+          <div class="mt-space-xs flex items-center gap-space-xs">
+            <span class="font-data-mono text-data-mono text-secondary font-semibold">{{ in_freight_count }} Units In Freight</span>
+          </div>
+        </div>
+        <div class="mt-space-lg pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg p-space-md flex items-center justify-between gap-1 text-center font-label-sm text-label-sm">
+          <div class="flex-1">
+            <span class="block text-on-surface font-bold">{{ placed_count }}</span>
+            <span class="text-on-surface-variant text-[10px]">Placed</span>
+          </div>
+          <span class="text-outline-variant">|</span>
+          <div class="flex-1">
+            <span class="block text-on-surface font-bold">{{ packed_count }}</span>
+            <span class="text-on-surface-variant text-[10px]">Packed</span>
+          </div>
+          <span class="text-outline-variant">|</span>
+          <div class="flex-1">
+            <span class="block text-secondary font-bold">{{ in_freight_count }}</span>
+            <span class="text-on-surface-variant text-[10px]">In Freight</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Critical Inventory Watch -->
+      <div class="flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-error-container/30 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-label-md text-label-md text-on-surface-variant font-semibold">Critical Inventory Watch</span>
+            <span class="p-1.5 bg-error-container rounded text-error flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">warning</span>
+            </span>
+          </div>
+          <div class="mt-space-md flex items-baseline gap-space-sm">
+            <span class="font-data-metric text-data-metric text-error font-bold">{{ critical_stock_count }} Models</span>
+            <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-semibold">&le; 5 Units</span>
+          </div>
+          <div class="mt-space-xs flex items-center gap-space-xs">
+            <span class="font-body-sm text-body-sm text-on-surface-variant">{{ out_of_stock_count }} Out of Stock &bull; {{ total_available_units }} Total Available</span>
+          </div>
+        </div>
+        <div class="mt-space-lg pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg p-space-md flex items-center justify-between">
+          <span class="font-body-sm text-body-sm text-on-surface-variant">Warehouse Buffer Index ({{ total_available_units }} units)</span>
+          <a href="{% url 'admin_products' %}?stock=low" class="font-data-mono text-data-mono px-2 py-0.5 rounded bg-error/10 text-error font-bold hover:underline">
+            TAKE ACTION &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 4: Warranty & Support SLA -->
+      <div class="flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-tertiary-fixed/30 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-label-md text-label-md text-on-surface-variant font-semibold">Warranty &amp; Support SLA</span>
+            <span class="p-1.5 bg-surface-container rounded text-on-tertiary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-sm">support_agent</span>
+            </span>
+          </div>
+          <div class="mt-space-md flex items-baseline gap-space-sm">
+            <span class="font-data-metric text-data-metric text-on-surface font-bold">96.2%</span>
+            <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-semibold">Optimal</span>
+          </div>
+          <div class="mt-space-xs flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+            <span>Avg turnaround:</span>
+            <span class="font-data-mono text-data-mono text-on-surface font-semibold">4.2 hrs</span>
+          </div>
+        </div>
+        <div class="mt-space-lg pt-space-md bg-surface-container-low -mx-space-lg -mb-space-lg p-space-md flex items-center justify-between">
+          <div class="flex items-center gap-2 font-label-sm text-label-sm">
+            <span class="px-2 py-0.5 rounded bg-secondary-fixed/40 text-on-secondary-fixed font-semibold">{{ open_tickets_count }} Open Tickets</span>
+            <span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-semibold">{{ warranty_claims_count }} Claims</span>
+          </div>
+          <a href="{% url 'admin_tickets' %}" class="material-symbols-outlined text-sm text-on-surface-variant hover:text-secondary">arrow_forward</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main Workspace Split: Real-Time Dispatch Pipeline (Col-8) + Side Watch Feeds (Col-4) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+      
+      <!-- LEFT 8-COL: Order Fulfillment Queue -->
+      <div class="xl:col-span-8 flex flex-col gap-space-lg">
+        
+        <!-- Live Order Fulfillment Queue Table -->
+        <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <div class="p-space-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-lowest border-b border-surface-container">
+            <div>
+              <div class="flex items-center gap-space-xs font-label-sm text-label-sm uppercase text-secondary font-semibold">
+                <span class="material-symbols-outlined text-sm">schedule</span>
+                Real-Time Dispatch Pipeline
+              </div>
+              <h2 class="font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">Live Order Fulfillment Queue</h2>
+            </div>
+            <div class="flex items-center gap-space-xs">
+              <span class="font-data-mono text-data-mono text-on-surface-variant px-2 py-1 rounded bg-surface-container">Showing Recent Orders</span>
+              <a href="{% url 'admin_orders' %}" class="p-1 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="View All Orders">
+                <span class="material-symbols-outlined text-headline-sm">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider h-9">
+                  <th class="px-space-md font-semibold">Order ID</th>
+                  <th class="px-space-md font-semibold">Customer</th>
+                  <th class="px-space-md font-semibold">Refrigerator Unit</th>
+                  <th class="px-space-md font-semibold text-right">Amount</th>
+                  <th class="px-space-md font-semibold">Payment</th>
+                  <th class="px-space-md font-semibold">Status</th>
+                  <th class="px-space-md font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-surface-container text-body-sm font-body-sm">
+                {% for o in recent_orders %}
+                <tr class="hover:bg-surface-container-low/70 transition-colors h-14">
+                  <td class="px-space-md font-data-mono text-data-mono font-bold text-secondary">
+                    <a href="{% url 'admin_orders' %}?q={{ o.order_id }}" class="hover:underline">#{{ o.order_id }}</a>
+                  </td>
+                  <td class="px-space-md">
+                    <div class="flex flex-col">
+                      <span class="font-label-md text-label-md text-on-surface font-semibold">{{ o.full_name }}</span>
+                      <span class="text-[11px] text-on-surface-variant">{{ o.city }}, {{ o.state|truncatechars:12 }}</span>
+                    </div>
+                  </td>
+                  <td class="px-space-md">
+                    <div class="flex items-center gap-space-xs">
+                      {% with first_item=o.items.first %}
+                        {% if first_item %}
+                          <span class="font-semibold text-on-surface truncate max-w-[180px]" title="{{ first_item.product.name }}">{{ first_item.product.name }}</span>
+                        {% else %}
+                          <span class="text-on-surface-variant">Refrigerator Unit</span>
+                        {% endif %}
+                      {% endwith %}
+                    </div>
+                  </td>
+                  <td class="px-space-md text-right font-data-mono text-data-mono font-bold text-on-surface">
+                    ₹{{ o.total_amount|floatformat:0 }}
+                  </td>
+                  <td class="px-space-md">
+                    <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-medium">
+                      {{ o.payment_method }}
+                    </span>
+                  </td>
+                  <td class="px-space-md">
+                    {% if o.order_status == 'Delivered' %}
+                      <span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-xs">done_all</span> Delivered
+                      </span>
+                    {% elif o.order_status == 'Shipped' or o.order_status == 'Out for Delivery' %}
+                      <span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold inline-flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> {{ o.order_status }}
+                      </span>
+                    {% else %}
+                      <span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-semibold">
+                        {{ o.order_status }}
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td class="px-space-md text-right">
+                    <a href="{% url 'admin_orders' %}?q={{ o.order_id }}" class="inline-flex items-center px-space-sm py-1 bg-surface-container-lowest hover:bg-surface-container-high text-on-surface rounded font-label-sm text-label-sm shadow-xs transition-colors">
+                      Inspect &rarr;
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="p-6 text-center text-on-surface-variant">
+                    No active orders found in fulfillment pipeline.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="p-space-md bg-surface-container-low flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-on-surface-variant">Showing active refrigerator shipments</span>
+            <a class="font-label-sm text-label-sm text-secondary hover:underline font-semibold flex items-center gap-1" href="{% url 'admin_orders' %}">
+              Open Full Orders Ledger &rarr;
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT 4-COL: Critical Stock Watch & Support Feed -->
+      <div class="xl:col-span-4 flex flex-col gap-space-lg">
+        
+        <!-- Critical Stock Watch -->
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+          <div class="flex items-center justify-between pb-space-sm border-b border-surface-container">
+            <div class="flex items-center gap-space-xs font-label-sm text-label-sm uppercase text-error font-semibold">
+              <span class="material-symbols-outlined text-sm">inventory_2</span>
+              Critical Stock Watch
+            </div>
+            <span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-error-container text-on-error-container font-bold">Action Needed</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Refrigerators below threshold levels requiring depot replenishment.</p>
+          
+          <div class="flex flex-col gap-space-sm">
+            {% for prod in low_stock_products %}
+            <div class="p-space-md rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between gap-space-sm">
+              <div class="flex flex-col min-w-0">
+                <span class="font-label-md text-label-md text-on-surface font-semibold truncate" title="{{ prod.name }}">{{ prod.name }}</span>
+                <span class="font-data-mono text-data-mono text-error font-bold flex items-center gap-1 mt-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  {% if prod.stock_quantity == 0 %}Out of Stock (0 units){% else %}Only {{ prod.stock_quantity }} units left{% endif %}
+                </span>
+                <span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">{{ prod.brand.name }} &bull; {{ prod.model_number }}</span>
+              </div>
+              <a href="{% url 'admin_products' %}?q={{ prod.model_number }}" class="shrink-0 px-space-sm py-1.5 bg-primary text-on-primary rounded font-label-sm text-label-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">add</span> Restock
+              </a>
+            </div>
+            {% empty %}
+            <div class="p-4 text-center text-body-sm text-on-surface-variant bg-surface-container-low rounded-lg">
+              All refrigerator inventory is currently above the 5-unit buffer threshold.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Live Support & Warranty Feed -->
+        <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+          <div class="flex items-center justify-between pb-space-sm border-b border-surface-container">
+            <div class="flex items-center gap-space-xs font-label-sm text-label-sm uppercase text-secondary font-semibold">
+              <span class="material-symbols-outlined text-sm">assignment_turned_in</span>
+              Support &amp; Warranty Feed
+            </div>
+            <a href="{% url 'admin_tickets' %}" class="font-data-mono text-data-mono text-secondary hover:underline text-xs font-semibold">View Desk &rarr;</a>
+          </div>
+
+          <div class="flex flex-col gap-space-md">
+            {% for tck in recent_tickets %}
+            <div class="flex gap-space-sm">
+              <div class="flex flex-col items-center">
+                <span class="w-7 h-7 rounded-full bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-sm">build</span>
+                </span>
+                {% if not forloop.last %}<span class="w-0.5 h-full bg-surface-container mt-1"></span>{% endif %}
+              </div>
+              <div class="flex flex-col gap-0.5 pb-space-sm min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-data-mono text-data-mono text-on-surface font-bold">#{{ tck.ticket_id }}</span>
+                  <span class="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] font-bold">{{ tck.status }}</span>
+                </div>
+                <p class="font-label-md text-label-md text-on-surface truncate" title="{{ tck.subject }}">{{ tck.subject }}</p>
+                <span class="font-body-sm text-body-sm text-on-surface-variant">{{ tck.product.name|default:"Appliance Support" }}</span>
+              </div>
+            </div>
+            {% empty %}
+            <div class="p-4 text-center text-body-sm text-on-surface-variant">
+              No open tickets in current support stream.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Executive Action Controls Ribbon -->
+    <div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <span class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-sm">terminal</span>
+        </span>
+        <div>
+          <span class="font-label-lg text-label-lg text-on-surface block font-bold">Executive Action Controls</span>
+          <span class="font-body-sm text-body-sm text-on-surface-variant">Run administrative operations, export reports, and inspect database state.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-space-sm">
+        <a href="{% url 'admin_orders' %}" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-xs">
+          <span class="material-symbols-outlined text-sm">table_view</span> View Sales Ledger
+        </a>
+        <a href="{% url 'admin_warranty' %}" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-xs">
+          <span class="material-symbols-outlined text-sm">card_membership</span> Warranty Registry
+        </a>
+        <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary text-on-primary hover:bg-primary/90 font-label-md text-label-md transition-colors shadow-xs">
+          <span class="material-symbols-outlined text-sm">published_with_changes</span> Manage Product Catalog
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

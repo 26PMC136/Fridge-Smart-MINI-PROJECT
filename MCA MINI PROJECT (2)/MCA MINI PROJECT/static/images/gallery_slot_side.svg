@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  
+  <!-- Outer Card Frame -->
+  <rect x="260" y="100" width="280" height="600" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  
+  <!-- Side Profile Outline -->
+  <rect x="290" y="125" width="220" height="550" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <!-- Door split -->
+  <line x1="286" y1="320" x2="290" y2="320" stroke="#0284c7" stroke-width="4"/>
+  <!-- Door Hinge -->
+  <rect x="282" y="145" width="8" height="24" rx="2" fill="#475569"/>
+  <rect x="282" y="310" width="8" height="24" rx="2" fill="#475569"/>
+  <rect x="282" y="640" width="8" height="24" rx="2" fill="#475569"/>
+  <!-- Front handle profile -->
+  <rect x="278" y="220" width="6" height="70" rx="3" fill="#0284c7"/>
+  <rect x="278" y="370" width="6" height="90" rx="3" fill="#0284c7"/>
+  <!-- Leveling leg at bottom -->
+  <rect x="300" y="675" width="20" height="15" rx="3" fill="#334155"/>
+  <rect x="470" y="675" width="20" height="15" rx="3" fill="#334155"/>
+
+  <!-- Badge: Side View -->
+  <rect x="250" y="320" width="300" height="70" rx="10" fill="#0f172a" opacity="0.92"/>
+  <text x="400" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700" fill="#38bdf8" text-anchor="middle">SIDE VIEW</text>
+  <text x="400" y="372" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" fill="#e2e8f0" text-anchor="middle">Cabinet Depth &amp; Finish Profile</text>
+
+  <!-- Ready for upload info pill -->
+  <rect x="230" y="720" width="340" height="42" rx="21" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <circle cx="255" cy="741" r="7" fill="#3b82f6"/>
+  <text x="410" y="746" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#475569" text-anchor="middle">Slot Ready for Real Image Upload</text>
+</svg>
