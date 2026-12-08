@@ -1,0 +1,1 @@
+# Fridge-Smart-MINI-PROJECT
